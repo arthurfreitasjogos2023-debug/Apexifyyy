@@ -1,0 +1,2391 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b0b11">
+<title>Arthur Martins — Dashboard Financeiro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050507; --window:#0d0d13; --sidebar:#0b0b11; --panel:#121219; --panel-2:#16161f;
+  --line:rgba(255,255,255,.07); --line-soft:rgba(255,255,255,.05);
+  --text:#ececf3; --muted:#8b8b9a; --muted-2:#6c6c79;
+  --blue:#3f6dff; --blue-2:#5b8bff;
+  --blue-grad:linear-gradient(135deg,#5b8bff 0%,#3457ff 100%);
+  --feature:linear-gradient(140deg,#2f4fd6 0%,#4f6bff 55%,#6360ff 100%);
+  --green:#34d6a5; --red:#f8717a; --orange:#f6a04d; --purple:#8b8bff; --cyan:#34c6d6; --amber:#f6c453;
+  --r:14px;
+  --font:'Plus Jakarta Sans',-apple-system,sans-serif;
+  --display:'Sora',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:var(--font);color:var(--text);
+  background:
+    radial-gradient(1200px 700px at 70% -10%, rgba(63,109,255,.10), transparent 60%),
+    radial-gradient(900px 600px at -10% 110%, rgba(99,96,255,.08), transparent 55%),
+    var(--bg);
+  min-height:100vh;padding:26px;-webkit-font-smoothing:antialiased;
+}
+body.modal-locked{position:fixed;width:100%;overflow:hidden;}
+svg{display:block;}
+canvas{display:block;max-width:100%;}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+input,textarea,select{font-family:inherit;}
+::-webkit-scrollbar{width:9px;height:9px;}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.08);border-radius:10px;}
+::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.16);}
+
+/* color utilities (usadas pelo JS) */
+.green{color:var(--green);} .red{color:var(--red);} .blue{color:var(--blue-2);}
+.purple{color:var(--purple);} .cyan{color:var(--cyan);} .orange{color:var(--orange);}
+
+/* ===== WINDOW / BROWSER FRAME ===== */
+.window{max-width:1320px;margin:0 auto;background:var(--window);border:1px solid rgba(255,255,255,.06);border-radius:18px;overflow:hidden;box-shadow:0 40px 120px -30px rgba(0,0,0,.85);}
+.browser-bar{display:flex;align-items:center;gap:14px;padding:11px 16px;background:#101017;border-bottom:1px solid var(--line);}
+.dots{display:flex;gap:8px;}
+.dots i{width:12px;height:12px;border-radius:50%;display:block;}
+.dots i:nth-child(1){background:#ff5f57;} .dots i:nth-child(2){background:#febc2e;} .dots i:nth-child(3){background:#28c840;}
+.nav-arrows{display:flex;gap:14px;color:var(--muted-2);} .nav-arrows svg{width:17px;height:17px;}
+.url{flex:1;max-width:360px;margin:0 auto;display:flex;align-items:center;justify-content:center;gap:8px;background:#0a0a10;border:1px solid var(--line);border-radius:8px;padding:6px 14px;color:var(--muted);font-size:12.5px;}
+.url svg{width:12px;height:12px;}
+.bar-right{display:flex;gap:16px;color:var(--muted-2);margin-left:auto;} .bar-right svg{width:17px;height:17px;}
+
+/* ===== APP GRID ===== */
+.app{display:grid;grid-template-columns:248px 1fr;}
+
+/* ===== SIDEBAR ===== */
+.sidebar{background:var(--sidebar);border-right:1px solid var(--line);padding:20px 16px 18px;display:flex;flex-direction:column;min-height:860px;}
+.brand{display:flex;align-items:center;gap:11px;padding:2px 4px 22px;}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--blue-grad);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px -4px rgba(63,109,255,.6);}
+.logo svg{width:19px;height:19px;}
+.brand b{font-family:var(--display);font-size:16px;letter-spacing:-.3px;}
+.nav{display:flex;flex-direction:column;gap:3px;}
+.nav-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:11px;color:var(--muted);font-size:14px;font-weight:500;transition:background .16s,color .16s;width:100%;text-align:left;}
+.nav-item svg{width:19px;height:19px;flex-shrink:0;}
+.nav-item:hover{background:rgba(255,255,255,.04);color:var(--text);}
+.nav-item.active{background:var(--blue-grad);color:#fff;font-weight:600;box-shadow:0 8px 22px -8px rgba(63,109,255,.7);}
+.nav-sep{margin:14px 12px 8px;font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted-2);}
+.side-card{margin-top:auto;background:linear-gradient(160deg,rgba(63,109,255,.16),rgba(255,255,255,.03));border:1px solid var(--line);border-radius:16px;padding:15px;}
+.side-card .sc-ic{width:38px;height:38px;border-radius:11px;background:var(--blue-grad);display:flex;align-items:center;justify-content:center;margin-bottom:10px;box-shadow:0 8px 20px -6px rgba(63,109,255,.6);}
+.side-card .sc-ic svg{width:20px;height:20px;}
+.side-card p{font-size:12px;line-height:1.45;color:var(--muted);}
+
+/* ===== MAIN ===== */
+.main{padding:22px 26px 34px;min-width:0;}
+.mobile-topbar{display:none;align-items:center;gap:12px;margin-bottom:18px;}
+.hamburger{width:40px;height:40px;border-radius:11px;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;}
+.hamburger svg{width:20px;height:20px;}
+.m-brand{display:flex;align-items:center;gap:9px;font-family:var(--display);font-weight:700;font-size:15px;}
+.m-brand .logo{width:28px;height:28px;border-radius:8px;} .m-brand .logo svg{width:15px;height:15px;}
+
+.head{display:flex;align-items:flex-start;gap:18px;flex-wrap:wrap;margin-bottom:22px;}
+.head h1{font-family:var(--display);font-size:28px;font-weight:700;letter-spacing:-.6px;}
+.head .sub{font-size:13px;color:var(--muted);margin-top:5px;}
+.status{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:9px;letter-spacing:.3px;}
+.status .sdot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);}
+.status .ssep{color:var(--muted-2);} .status .safe{color:var(--green);font-weight:600;}
+.clock-pill{margin-left:auto;display:flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:9px 14px;font-family:var(--display);font-weight:600;font-variant-numeric:tabular-nums;}
+.clock-pill svg{width:16px;height:16px;color:var(--blue-2);}
+
+.section-title{font-family:var(--display);font-size:16px;font-weight:700;letter-spacing:-.2px;margin:0 0 14px;}
+.section-title.mt{margin-top:30px;}
+section{scroll-margin-top:20px;}
+
+/* ===== KPI CARDS ===== */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(218px,1fr));gap:16px;margin-bottom:8px;}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;transition:transform .18s,border-color .18s;position:relative;overflow:hidden;}
+.kpi:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.12);}
+.kpi.feat{background:var(--feature);border-color:transparent;box-shadow:0 20px 40px -20px rgba(63,109,255,.7);}
+.kpi.feat::after{content:"";position:absolute;top:-40%;right:-10%;width:160px;height:160px;background:radial-gradient(circle,rgba(255,255,255,.18),transparent 70%);}
+.kpi-ic{width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:14px;position:relative;z-index:1;}
+.kpi.feat .kpi-ic{background:rgba(255,255,255,.18);}
+.kpi-label{font-size:13px;color:var(--muted);margin-bottom:7px;position:relative;z-index:1;}
+.kpi.feat .kpi-label{color:rgba(255,255,255,.8);}
+.kpi .card-value,.kpi .kpi-val{font-family:var(--display);font-size:25px;font-weight:700;letter-spacing:-.5px;color:#fff;position:relative;z-index:1;word-break:break-word;}
+.card-value.green{color:var(--green);} .card-value.red-val{color:var(--red);}
+.kpi-sub{font-size:12px;color:var(--muted);margin-top:9px;position:relative;z-index:1;}
+.kpi.feat .kpi-sub{color:rgba(255,255,255,.7);}
+
+/* ===== ACTION BUTTONS ===== */
+.action-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:12px;}
+.act-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:18px 12px;background:var(--panel);border:1px solid var(--line);border-radius:13px;color:var(--text);font-size:14px;font-weight:600;transition:transform .16s,border-color .16s,box-shadow .16s;--ac:var(--blue-2);}
+.act-btn:hover{transform:translateY(-3px);border-color:var(--ac);box-shadow:0 12px 26px -14px var(--ac);}
+.act-icon{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--ac);}
+.sale-btn{--ac:var(--green);} .blue-btn{--ac:var(--blue-2);} .red-btn{--ac:var(--red);}
+.orange-btn{--ac:var(--orange);} .purple-btn{--ac:var(--purple);} .cyan-btn{--ac:var(--cyan);} .profit-btn{--ac:var(--green);}
+
+/* ===== PERIOD ===== */
+.period-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center;}
+.period-tab{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font-size:13px;font-weight:600;color:var(--muted);transition:.15s;}
+.period-tab:hover{color:var(--text);border-color:rgba(255,255,255,.14);}
+.period-tab.active{background:var(--blue-grad);color:#fff;border-color:transparent;box-shadow:0 8px 22px -10px rgba(63,109,255,.8);}
+.custom-date-filter{display:none;align-items:center;gap:8px;flex-wrap:wrap;width:100%;margin-top:6px;}
+.custom-date-filter.visible{display:flex;}
+.date-inp{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px 11px;color:var(--text);font-size:13px;color-scheme:dark;}
+.date-sep{color:var(--muted);}
+.date-apply-btn{background:var(--blue-soft,rgba(63,109,255,.14));border:1px solid rgba(63,109,255,.3);color:var(--blue-2);border-radius:9px;padding:8px 14px;font-size:13px;font-weight:600;transition:.15s;}
+.date-apply-btn:hover{background:rgba(63,109,255,.22);}
+.period-panel{display:none;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:6px 18px;margin-bottom:8px;}
+.period-panel.visible{display:block;}
+.pp-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid var(--line-soft);}
+.pp-row:last-child{border-bottom:none;}
+.pp-key{font-size:13.5px;color:var(--muted);}
+.pp-val{font-family:var(--display);font-weight:700;font-variant-numeric:tabular-nums;}
+.pp-val.red{color:var(--red);}
+
+/* ===== CHARTS ===== */
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;}
+.chart-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;}
+.chart-title{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:14px;}
+#chart-bar{width:100%;height:180px;}#chart-area{width:100%;height:200px;}
+#chart-pie,#chart-pie2{width:100%;height:180px;}
+.chart-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:12px;color:var(--muted);}
+.chart-legend span{display:flex;align-items:center;gap:6px;}
+.chart-legend i{width:10px;height:10px;border-radius:3px;display:block;}
+
+/* ===== SECTION TABS (emp/cred) ===== */
+.section-tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+.section-tab{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 15px;font-size:13.5px;font-weight:600;color:var(--muted);transition:.15s;}
+.section-tab:hover{color:var(--text);}
+.section-tab.active-purple{background:rgba(139,139,255,.16);color:#b9bcff;border-color:rgba(139,139,255,.35);}
+.section-tab.active-cyan{background:rgba(52,198,214,.16);color:#7fe3ee;border-color:rgba(52,198,214,.35);}
+.section-content{display:none;}
+.section-content.visible{display:block;}
+
+/* ===== LOAN / CREDIT ITEMS (gerados via JS) ===== */
+.loan-list,.credit-list{display:flex;flex-direction:column;gap:12px;}
+.loan-item,.credit-item{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px;}
+.li-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px;}
+.li-name{font-weight:700;font-size:14.5px;}
+.li-badge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:7px;white-space:nowrap;}
+.li-badge.ok{background:rgba(52,214,165,.14);color:var(--green);}
+.li-badge.alert{background:rgba(248,113,122,.14);color:var(--red);}
+.li-badge.warn{background:rgba(139,139,255,.14);color:var(--purple);}
+.li-progress{height:7px;border-radius:7px;background:rgba(255,255,255,.07);overflow:hidden;margin-bottom:13px;}
+.li-progress-bar{height:100%;border-radius:7px;background:var(--blue-grad);}
+.li-progress-bar.purple{background:linear-gradient(90deg,#8b8bff,#6d7bff);}
+.li-progress-bar.cyan{background:linear-gradient(90deg,#34c6d6,#2bb8d6);}
+.li-details{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;}
+.li-detail-label{font-size:11px;color:var(--muted);margin-bottom:3px;}
+.li-detail-val{font-weight:700;font-size:13.5px;font-variant-numeric:tabular-nums;}
+.li-detail-val.green{color:var(--green);} .li-detail-val.purple{color:var(--purple);} .li-detail-val.cyan{color:var(--cyan);} .li-detail-val.red{color:var(--red);}
+.li-actions{display:flex;gap:9px;margin-top:14px;}
+.li-pay-btn{flex:1;border-radius:10px;padding:9px;font-size:13px;font-weight:600;color:#fff;}
+.li-pay-btn.purple-pay{background:linear-gradient(135deg,#8b8bff,#5b6dff);}
+.li-pay-btn.cyan-pay{background:linear-gradient(135deg,#34c6d6,#2b9fd6);}
+.li-del-btn{background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:10px;padding:9px 14px;color:var(--muted);font-size:13px;font-weight:600;transition:.15s;}
+.li-del-btn:hover{color:var(--red);border-color:rgba(248,113,122,.4);}
+
+/* ===== HISTORY / EXPENSE LISTS (gerados via JS) ===== */
+.history-list{display:flex;flex-direction:column;gap:10px;}
+.history-item{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 15px;position:relative;}
+.hi-left{flex:1;min-width:0;}
+.hi-type{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:7px;margin-bottom:5px;background:rgba(255,255,255,.06);color:var(--muted);}
+.hi-type.sale{background:rgba(52,214,165,.14);color:var(--green);}
+.hi-type.expense{background:rgba(248,113,122,.14);color:var(--red);}
+.hi-type.deposit{background:rgba(63,109,255,.16);color:var(--blue-2);}
+.hi-type.deduct{background:rgba(246,160,77,.14);color:var(--orange);}
+.hi-type.loan{background:rgba(139,139,255,.14);color:var(--purple);}
+.hi-type.credit-pay{background:rgba(52,198,214,.14);color:var(--cyan);}
+.hi-reason{font-size:13.5px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hi-date{font-size:11.5px;color:var(--muted-2);margin-top:3px;}
+.hi-right{text-align:right;flex-shrink:0;}
+.hi-amount{font-family:var(--display);font-weight:700;font-size:14.5px;font-variant-numeric:tabular-nums;}
+.hi-amount.green{color:var(--green);} .hi-amount.red{color:var(--red);} .hi-amount.blue{color:var(--blue-2);}
+.hi-amount.orange{color:var(--orange);} .hi-amount.purple{color:var(--purple);} .hi-amount.cyan{color:var(--cyan);}
+.hi-profit{font-size:11.5px;color:var(--green);margin-top:2px;}
+.del-btn{background:rgba(255,255,255,.04);border:1px solid var(--line);width:26px;height:26px;border-radius:8px;color:var(--muted);font-size:12px;flex-shrink:0;transition:.15s;}
+.del-btn:hover{color:var(--red);border-color:rgba(248,113,122,.4);}
+
+/* ===== NOTES ===== */
+.notes-area textarea{width:100%;min-height:130px;resize:vertical;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:15px;color:var(--text);font-size:14px;line-height:1.6;outline:none;transition:border-color .15s;}
+.notes-area textarea:focus{border-color:rgba(63,109,255,.5);}
+
+/* ===== MODALS ===== */
+.modal-overlay,.confirm-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.62);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px;z-index:120;}
+.modal-overlay.open,.confirm-modal-overlay.open{display:flex;}
+.modal{background:var(--panel-2);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:24px;width:100%;max-width:430px;max-height:90vh;overflow-y:auto;box-shadow:0 30px 80px -20px rgba(0,0,0,.8);}
+.modal h3{font-family:var(--display);font-size:19px;font-weight:700;margin-bottom:18px;}
+.modal h3 .c-green{color:var(--green);} .modal h3 .c-blue{color:var(--blue-2);} .modal h3 .c-red{color:var(--red);}
+.modal h3 .c-orange{color:var(--orange);} .modal h3 .c-purple{color:var(--purple);} .modal h3 .c-cyan{color:var(--cyan);}
+.inp-group{margin-bottom:14px;}
+.inp-group label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:7px;font-weight:500;}
+.inp-group input,.inp-group textarea,.inp-group select{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:12px 14px;color:var(--text);font-size:14px;outline:none;transition:border-color .15s;color-scheme:dark;}
+.inp-group input:focus,.inp-group textarea:focus,.inp-group select:focus{border-color:rgba(63,109,255,.55);}
+.inp-group textarea{min-height:62px;resize:vertical;}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px;padding:4px 2px;}
+.toggle-label{font-size:13.5px;color:var(--text);}
+.toggle{position:relative;display:inline-block;width:44px;height:25px;flex-shrink:0;}
+.toggle input{opacity:0;width:0;height:0;}
+.toggle-slider{position:absolute;inset:0;background:rgba(255,255,255,.14);border-radius:25px;transition:.2s;cursor:pointer;}
+.toggle-slider::before{content:"";position:absolute;height:19px;width:19px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;}
+.toggle input:checked + .toggle-slider{background:var(--blue);}
+.toggle input:checked + .toggle-slider::before{transform:translateX(19px);}
+.modal-info{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:11px;padding:13px 15px;font-size:13px;line-height:1.55;color:var(--text);margin-bottom:14px;}
+.modal-info.info-purple{background:rgba(139,139,255,.08);border-color:rgba(139,139,255,.25);}
+.modal-info.info-cyan{background:rgba(52,198,214,.08);border-color:rgba(52,198,214,.25);}
+.modal-info.warn{background:rgba(248,113,122,.1);border-color:rgba(248,113,122,.35);}
+.modal-btns{display:flex;gap:10px;margin-top:6px;}
+.btn-cancel{flex:1;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:11px;padding:12px;font-size:14px;font-weight:600;color:var(--text);transition:.15s;}
+.btn-cancel:hover{background:rgba(255,255,255,.1);}
+.btn-ok{flex:1;border-radius:11px;padding:12px;font-size:14px;font-weight:700;color:#fff;transition:filter .15s;}
+.btn-ok:hover{filter:brightness(1.08);}
+.btn-ok.g{background:linear-gradient(135deg,#34d6a5,#1fae84);}
+.btn-ok.b{background:var(--blue-grad);}
+.btn-ok.r{background:linear-gradient(135deg,#f8717a,#e0454f);}
+.btn-ok.p{background:linear-gradient(135deg,#8b8bff,#5b6dff);}
+.btn-ok.c{background:linear-gradient(135deg,#34c6d6,#2b9fd6);}
+@keyframes shakeM{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.shake-modal{animation:shakeM .45s ease;}
+/* confirm modal */
+.confirm-modal{background:var(--panel-2);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:24px;width:100%;max-width:360px;text-align:center;box-shadow:0 30px 80px -20px rgba(0,0,0,.8);}
+.confirm-modal h4{font-family:var(--display);font-size:18px;font-weight:700;margin-bottom:10px;}
+.confirm-modal p{font-size:13.5px;color:var(--muted);line-height:1.55;margin-bottom:20px;}
+.confirm-btns{display:flex;gap:10px;}
+.confirm-cancel{flex:1;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:11px;padding:11px;font-size:14px;font-weight:600;color:var(--text);}
+.confirm-cancel:hover{background:rgba(255,255,255,.1);}
+.confirm-delete{flex:1;background:linear-gradient(135deg,#f8717a,#e0454f);border-radius:11px;padding:11px;font-size:14px;font-weight:700;color:#fff;}
+
+/* ===== TOASTS ===== */
+#toast,#toast-error{position:fixed;left:50%;transform:translateX(-50%) translateY(16px);bottom:30px;padding:13px 22px;border-radius:40px;font-size:13.5px;font-weight:600;z-index:200;opacity:0;pointer-events:none;transition:opacity .26s,transform .26s;max-width:90vw;text-align:center;}
+#toast{background:#1c1c27;border:1px solid rgba(255,255,255,.12);color:#fff;box-shadow:0 14px 36px -10px rgba(0,0,0,.7);}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+#toast-error{bottom:30px;background:linear-gradient(135deg,#f8717a,#e0454f);color:#fff;box-shadow:0 14px 36px -10px rgba(248,113,122,.5);}
+#toast-error.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ===== OVERLAY (drawer) ===== */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .25s;z-index:90;}
+.overlay.show{opacity:1;pointer-events:all;}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width:1080px){ .charts-grid{grid-template-columns:1fr;} }
+@media (max-width:860px){
+  body{padding:0;}
+  .window{border-radius:0;border:none;}
+  .browser-bar{display:none;}
+  .app{grid-template-columns:1fr;}
+  .mobile-topbar{display:flex;}
+  .sidebar{position:fixed;top:0;left:0;bottom:0;width:270px;z-index:100;min-height:100vh;transform:translateX(-105%);transition:transform .28s cubic-bezier(.4,0,.2,1);box-shadow:0 0 60px rgba(0,0,0,.6);}
+  .sidebar.open{transform:translateX(0);}
+  .main{padding:16px 16px 30px;}
+  .head h1{font-size:23px;}
+  .clock-pill{margin-left:0;}
+}
+@media (max-width:560px){
+  .kpis{grid-template-columns:1fr 1fr;gap:12px;}
+  .kpi{padding:15px;}
+  .kpi .card-value,.kpi .kpi-val{font-size:21px;}
+  .charts-grid{grid-template-columns:1fr;}
+}
+@media (max-width:380px){ .kpis{grid-template-columns:1fr;} }
+/* ===== PAGES (abas) ===== */
+.page{display:none;}
+.page.active{display:block;animation:pageIn .34s ease;}
+.page > section:first-child{margin-top:0 !important;}
+@keyframes pageIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+
+/* ============================================================
+   LUXURY MINIMAL — overrides (premium, de rico)
+   ============================================================ */
+body{
+  background:
+    radial-gradient(1100px 620px at 80% -10%, rgba(63,109,255,.16), transparent 58%),
+    radial-gradient(820px 560px at -8% 112%, rgba(99,96,255,.11), transparent 55%),
+    radial-gradient(760px 520px at 112% 64%, rgba(232,200,132,.05), transparent 60%),
+    #060608;
+}
+.window{border:1px solid rgba(255,255,255,.09);box-shadow:0 60px 150px -45px rgba(0,0,0,.92),0 0 0 1px rgba(255,255,255,.03) inset;}
+::selection{background:rgba(91,139,255,.32);}
+
+/* cursor glow ambiente */
+#lux-glow{position:fixed;left:0;top:0;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(91,139,255,.12),transparent 62%);pointer-events:none;z-index:60;will-change:transform;transform:translate3d(-9999px,0,0);}
+
+/* títulos */
+.head h1{letter-spacing:-1px;}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .head h1{background:linear-gradient(180deg,#ffffff,#aeb6cf);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+}
+.head .sub{letter-spacing:.2px;}
+.section-title{display:flex;align-items:center;gap:11px;font-size:15px;letter-spacing:-.2px;}
+.section-title::before{content:"";width:4px;height:17px;border-radius:3px;background:var(--blue-grad);box-shadow:0 0 14px rgba(63,109,255,.7);}
+
+/* clock pill / glass */
+.clock-pill{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.09);}
+
+/* sidebar refino */
+.sidebar{background:linear-gradient(180deg,#0c0c13,#08080d);}
+.nav-item{border:1px solid transparent;}
+.nav-item.active{box-shadow:0 10px 26px -10px rgba(63,109,255,.8),0 0 0 1px rgba(255,255,255,.06) inset;}
+.side-card{background:linear-gradient(160deg,rgba(63,109,255,.18),rgba(255,255,255,.02));box-shadow:0 18px 40px -28px rgba(0,0,0,.8);}
+
+/* ===== KPI CARDS (vidro premium) ===== */
+.kpi{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.014));border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:20px;will-change:transform;box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 20px 44px -30px rgba(0,0,0,.85);transition:transform .25s cubic-bezier(.22,1,.36,1),border-color .25s,box-shadow .25s;}
+.kpi::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(140deg,rgba(255,255,255,.22),rgba(255,255,255,0) 42%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:.7;}
+.kpi:hover{transform:translateY(-5px);border-color:rgba(255,255,255,.18);box-shadow:0 1px 0 rgba(255,255,255,.07) inset,0 30px 64px -32px rgba(0,0,0,.95);}
+.kpi.feat{background:linear-gradient(140deg,#243c87 0%,#3a57d6 52%,#5566ff 100%);border-color:transparent;box-shadow:0 30px 64px -30px rgba(63,109,255,.85),0 1px 0 rgba(255,255,255,.22) inset;}
+.kpi.feat::after{content:"";position:absolute;top:0;left:0;width:50%;height:100%;background:linear-gradient(105deg,transparent 0%,rgba(255,255,255,.18) 50%,transparent 100%);transform:translateX(-130%) skewX(-18deg);animation:luxSheen 5.5s ease-in-out infinite;pointer-events:none;}
+@keyframes luxSheen{0%{transform:translateX(-130%) skewX(-18deg);}55%,100%{transform:translateX(360%) skewX(-18deg);}}
+.kpi-ic{width:42px;height:42px;border-radius:13px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);font-size:18px;}
+.kpi.feat .kpi-ic{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.22);}
+.kpi-label{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted-2);font-weight:600;}
+.kpi.feat .kpi-label{color:rgba(255,255,255,.72);}
+.kpi .card-value,.kpi .kpi-val{font-size:27px;letter-spacing:-.8px;font-variant-numeric:tabular-nums;}
+.kpi.feat .card-value{color:#fff;}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .kpi.feat .card-value{background:linear-gradient(180deg,#ffffff,#cfd8ff);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+}
+
+/* ===== ACTION BUTTONS (vidro) ===== */
+.act-btn{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.012));border:1px solid rgba(255,255,255,.08);border-radius:16px;will-change:transform;transition:transform .22s cubic-bezier(.22,1,.36,1),border-color .2s,box-shadow .2s;}
+.act-btn:hover{transform:translateY(-4px);border-color:var(--ac);box-shadow:0 18px 38px -20px var(--ac),0 1px 0 rgba(255,255,255,.06) inset;}
+.act-icon{border:1px solid rgba(255,255,255,.08);}
+
+/* ===== PANELS / PILLS (glass) ===== */
+.period-tab,.section-tab,.pill,.search{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012));border:1px solid rgba(255,255,255,.08);}
+.period-panel,.chart-card,.loan-item,.credit-item,.history-item,.notes-area textarea{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01));border:1px solid rgba(255,255,255,.08);box-shadow:0 18px 40px -32px rgba(0,0,0,.8);}
+.chart-card{border-radius:18px;padding:20px;}
+.history-item:hover,.loan-item:hover,.credit-item:hover{border-color:rgba(255,255,255,.14);}
+.chart-title{letter-spacing:.3px;}
+
+/* modais um pouco mais sofisticados */
+.modal{background:linear-gradient(180deg,#181820,#121219);border:1px solid rgba(255,255,255,.1);box-shadow:0 40px 100px -25px rgba(0,0,0,.85);}
+.confirm-modal{background:linear-gradient(180deg,#181820,#121219);}
+
+/* ===== ENTRADA EM CASCATA (ao abrir cada aba) ===== */
+.page.active{animation:pageIn .45s cubic-bezier(.22,1,.36,1);}
+@keyframes pageIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:none;}}
+.page.active .kpi,.page.active .act-btn,.page.active .chart-card,.page.active .pp-row,
+.page.active .history-item,.page.active .loan-item,.page.active .credit-item,
+.page.active .section-tab,.page.active .period-tab{opacity:0;animation:luxFade .55s ease forwards;}
+@keyframes luxFade{from{opacity:0;}to{opacity:1;}}
+.page.active .kpi:nth-child(1){animation-delay:.04s}.page.active .kpi:nth-child(2){animation-delay:.10s}
+.page.active .kpi:nth-child(3){animation-delay:.16s}.page.active .kpi:nth-child(4){animation-delay:.22s}
+.page.active .kpi:nth-child(5){animation-delay:.28s}
+.page.active .act-btn:nth-child(1){animation-delay:.05s}.page.active .act-btn:nth-child(2){animation-delay:.10s}
+.page.active .act-btn:nth-child(3){animation-delay:.15s}.page.active .act-btn:nth-child(4){animation-delay:.20s}
+.page.active .act-btn:nth-child(5){animation-delay:.25s}.page.active .act-btn:nth-child(6){animation-delay:.30s}
+.page.active .chart-card:nth-child(2){animation-delay:.10s}
+.page.active .history-item:nth-child(1){animation-delay:.03s}.page.active .history-item:nth-child(2){animation-delay:.07s}
+.page.active .history-item:nth-child(3){animation-delay:.11s}.page.active .history-item:nth-child(4){animation-delay:.15s}
+.page.active .history-item:nth-child(5){animation-delay:.19s}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation:none !important;}
+  .page.active .kpi,.page.active .act-btn,.page.active .chart-card,.page.active .pp-row,
+  .page.active .history-item,.page.active .loan-item,.page.active .credit-item,
+  .page.active .section-tab,.page.active .period-tab{opacity:1 !important;}
+}
+@media (max-width:860px){ #lux-glow{display:none;} }
+.teal{color:#2dd4bf;}
+.teal-btn{--ac:#2dd4bf;}
+
+/* ===== AMPLIAR GRÁFICO ===== */
+.chart-card{position:relative;}
+.chart-expand{position:absolute;top:12px;right:12px;z-index:4;width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--muted);display:flex;align-items:center;justify-content:center;transition:.15s;}
+.chart-expand svg{width:15px;height:15px;}
+.chart-expand:hover{color:var(--text);border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.1);}
+.zoom-overlay{position:fixed;inset:0;background:rgba(5,5,8,.93);backdrop-filter:blur(8px);display:none;flex-direction:column;z-index:130;padding:14px;}
+.zoom-overlay.open{display:flex;}
+.zoom-bar{display:flex;justify-content:flex-end;margin-bottom:8px;}
+.zoom-close{width:44px;height:44px;border-radius:13px;background:var(--panel);border:1px solid var(--line);color:var(--text);display:flex;align-items:center;justify-content:center;}
+.zoom-close svg{width:20px;height:20px;}
+#zoom-host{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;}
+#zoom-host .chart-card{width:min(96vw,1040px);max-height:100%;overflow:auto;}
+#zoom-host .chart-expand{display:none;}
+#zoom-host #chart-bar,#zoom-host #chart-area{height:min(62vh,470px)!important;}
+#zoom-host #chart-pie,#zoom-host #chart-pie2{height:min(44vh,360px)!important;}
+.chart-title{padding-right:40px;}
+
+/* ===== BOTÃO FECHAR (X) NOS MODAIS ===== */
+.modal{position:relative;}
+.modal h3{padding-right:38px;}
+.modal-x{position:absolute;top:14px;right:14px;z-index:5;width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--muted);display:flex;align-items:center;justify-content:center;transition:.15s;}
+.modal-x svg{width:17px;height:17px;}
+.modal-x:hover{color:var(--text);border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.12);}
+
+/* ===== BOTÃO VOLTAR (abas) ===== */
+.page-back{display:inline-flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 15px;font-size:13.5px;font-weight:600;color:var(--muted);margin-bottom:4px;transition:.15s;}
+.page-back svg{width:17px;height:17px;}
+.page-back:hover{color:var(--text);border-color:rgba(255,255,255,.22);background:var(--panel-2);}
+.page-back ~ section{margin-top:14px !important;}
+</style>
+</head>
+<body>
+
+<div class="window">
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16l5-7 4 4 7-9"/></svg></span>
+        <b>Arthur Martins</b>
+      </div>
+      <nav class="nav">
+        <button class="nav-item active" onclick="showPage('geral',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg>Visão Geral</button>
+        <button class="nav-item" onclick="showPage('resumo',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Resumo</button>
+        <button class="nav-item" onclick="showPage('analise',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3.5l2-7 4 14 2-7H21"/></svg>Análise</button>
+        <div class="nav-sep">Financeiro</div>
+        <button class="nav-item" onclick="showPage('emp',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M3 21h18M5 21V10M19 21V10M3 10l9-6 9 6M9 21v-6h6v6"/></svg>Empréstimos & Crédito</button>
+        <button class="nav-item" id="nav-recv" onclick="showPage('recv',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6"/><path d="M12 3v11"/><path d="m8 10 4 4 4-4"/></svg>A Receber</button>
+        <button class="nav-item" onclick="showPage('gastos',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20"/><circle cx="17" cy="14" r="1.3" fill="currentColor"/></svg>Gastos</button>
+        <button class="nav-item" onclick="showPage('hist',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>Histórico</button>
+        <button class="nav-item" onclick="showPage('notes',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h11l5 5v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z"/><path d="M14 4v6h6M8 13h8M8 17h6"/></svg>Anotações</button>
+      </nav>
+      <div class="side-card">
+        <div class="sc-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+        <p>Controle suas finanças em um só lugar. Seus dados ficam salvos neste navegador.</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="mobile-topbar">
+        <button class="hamburger" onclick="openMenu()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+        <div class="m-brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16l5-7 4 4 7-9"/></svg></span>Arthur Martins</div>
+      </div>
+
+      <div id="dashboard">
+        <header class="head">
+          <div>
+            <h1>Dashboard</h1>
+            <div class="sub">Resumo financeiro</div>
+            <div class="status">
+              <span class="sdot"></span>SISTEMA ATIVO
+              <span class="ssep">|</span><span id="status-entries">0 registros</span>
+              <span class="ssep">|</span><span id="status-loans-count">0 empréstimos</span>
+              <span class="ssep">|</span><span id="status-credits-count">0 créditos</span>
+              <span class="ssep">|</span><span class="safe">SEGURO ✓</span>
+            </div>
+          </div>
+          <div class="clock-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span id="clock">00:00:00</span>
+          </div>
+        </header>
+
+        <div class="page active" id="page-geral" data-title="Dashboard" data-sub="Resumo financeiro">
+<!-- KPI CARDS -->
+        <section id="sec-top">
+          <div class="kpis">
+            <div class="kpi feat" onclick="openCardDetail('total')" style="cursor:pointer;">
+              <div class="kpi-ic">💰</div>
+              <div class="kpi-label">Saldo Total</div>
+              <div class="card-value" id="val-total">R$ 0,00</div>
+              <div class="kpi-sub">Toque para ver entradas</div>
+            </div>
+            <div class="kpi" onclick="openCardDetail('profit')" style="cursor:pointer;">
+              <div class="kpi-ic">📈</div>
+              <div class="kpi-label">Lucro Total</div>
+              <div class="card-value green" id="val-profit">R$ 0,00</div>
+              <div class="kpi-sub">Lucro acumulado</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-ic">🏦</div>
+              <div class="kpi-label">Empréstimos</div>
+              <div class="kpi-val purple" id="val-loans">R$ 0,00</div>
+              <div class="kpi-sub" id="val-loans-count">0 ativos</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-ic">💳</div>
+              <div class="kpi-label">Crédito Devido</div>
+              <div class="kpi-val cyan" id="val-credit">R$ 0,00</div>
+              <div class="kpi-sub" id="val-credit-count">0 compras ativas</div>
+            </div>
+            <div class="kpi" onclick="openCardDetail('expense')" style="cursor:pointer;">
+              <div class="kpi-ic">💸</div>
+              <div class="kpi-label">Gastos Totais</div>
+              <div class="kpi-val red" id="val-expense">R$ 0,00</div>
+              <div class="kpi-sub" id="val-expense-count">0 registros</div>
+            </div>
+            <div class="kpi" onclick="document.getElementById('nav-recv').click()" style="cursor:pointer;">
+              <div class="kpi-ic">📥</div>
+              <div class="kpi-label">A Receber</div>
+              <div class="kpi-val teal" id="val-recv">R$ 0,00</div>
+              <div class="kpi-sub" id="val-recv-count">0 pendentes</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- AÇÕES -->
+        <section id="sec-acoes" style="margin-top:30px;">
+          <div class="section-title">Ações rápidas</div>
+          <div class="action-grid">
+            <button class="act-btn sale-btn" onclick="openModal('sale')"><span class="act-icon">🛒</span>Venda</button>
+            <button class="act-btn blue-btn" onclick="openModal('deposit')"><span class="act-icon">＋</span>Depósito</button>
+            <button class="act-btn red-btn" onclick="openModal('expense')"><span class="act-icon">−</span>Gasto</button>
+            <button class="act-btn orange-btn" onclick="openModal('deduct')"><span class="act-icon">🔧</span>Correção</button>
+            <button class="act-btn purple-btn" onclick="openModal('loan')"><span class="act-icon">🏦</span>Empréstimo</button>
+            <button class="act-btn cyan-btn" onclick="openModal('credit')"><span class="act-icon">💳</span>Crédito</button>
+            <button class="act-btn teal-btn" onclick="openModal('recv')"><span class="act-icon">📥</span>A Receber</button>
+          </div>
+        </section>
+
+        </div>
+<div class="page" id="page-resumo" data-title="Resumo por período" data-sub="Lucro, gastos e depósitos">
+        <button class="page-back" onclick="goHome()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Voltar</button>
+<!-- PERÍODO -->
+        <section id="sec-periodo" style="margin-top:30px;">
+          <div class="section-title">Resumo por período</div>
+          <div class="period-tabs">
+            <button class="period-tab active" onclick="showPeriod('today',this)">Hoje</button>
+            <button class="period-tab" onclick="showPeriod('7',this)">7 Dias</button>
+            <button class="period-tab" onclick="showPeriod('30',this)">30 Dias</button>
+            <button class="period-tab" onclick="showPeriod('year',this)">Ano</button>
+            <button class="period-tab" onclick="showPeriod('all',this)">Tudo</button>
+            <button class="period-tab" onclick="showPeriod('custom',this)">📅 Intervalo</button>
+            <div class="custom-date-filter" id="custom-date-filter">
+              <input type="date" class="date-inp" id="date-from">
+              <span class="date-sep">→</span>
+              <input type="date" class="date-inp" id="date-to">
+              <button class="date-apply-btn" onclick="applyCustomDate()">Ver</button>
+            </div>
+          </div>
+          <div class="period-panel visible" id="panel-today">
+            <div class="pp-row"><span class="pp-key">Lucro</span><span class="pp-val" id="pt-profit" style="color:var(--green)">R$ 0,00</span></div>
+            <div class="pp-row"><span class="pp-key">Saldo Total vendido</span><span class="pp-val" id="pt-revenue" style="color:var(--green)">R$ 0,00</span></div>
+            <div class="pp-row"><span class="pp-key">Gastos</span><span class="pp-val red" id="pt-expense">R$ 0,00</span></div>
+            <div class="pp-row"><span class="pp-key">Depósitos</span><span class="pp-val" id="pt-deposit" style="color:var(--blue-2)">R$ 0,00</span></div>
+            <div class="pp-row"><span class="pp-key">Valor Total</span><span class="pp-val" id="pt-total" style="color:var(--amber)">R$ 0,00</span></div>
+          </div>
+          <div class="period-panel" id="panel-7">
+            <div class="pp-row"><span class="pp-key">Lucro</span><span class="pp-val" id="p7-profit" style="color:var(--green)">R$ 0,00</span></div>
+            <div class="pp-row"><span class="pp-key">Saldo Total vendido</span><span class="pp-val" id="p7-revenue" style="color:var(--green)">R$ 0,00</span></div>
+            <div class="pp-row"><span class="pp-key">Gastos</span><span class="pp-val red" id="p7-expense">R$ 0,00</span></div>
+            <div class="pp-row"><span class="pp-key">Depósitos</span><span class="pp-val" id="p7-deposit" style="color:var(--blue-2)">R$ 0,00</span></div>
+            <div class="pp-row"><span class="pp-key">Valor Total</span><span class="pp-val" id="p7-total" style="color:var(--amber)">R$ 0,00</span></div>
+          </div>
+          <div class="period-panel" id="panel-30">
+            <div class="pp-row"><span class="pp-key">Lucro</span><span class="pp-val" id="p30-profit" style="color:var(--green)">R$ 0,00</span></div>
+            <div class="pp-row"><span class="pp-key">Saldo Total vendido</span><span class="pp-val" id="p30-revenue" style="color:var(--green)">R$ 0,00</span></div>
+            <div class="pp-row"><span class="pp-key">Gastos</span><span class="pp-val red" id="p30-expense">R$ 0,00</span></div>
+            <div class="pp-row"><span class="pp-key">Depósitos</span><span class="pp-val" id="p30-deposit" style="color:var(--blue-2)">R$ 0,00</span></div>
+            <div class="pp-row"><span class="pp-key">Valor Total</span><span class="pp-val" id="p30-total" style="color:var(--amber)">R$ 0,00</span></div>
+          </div>
+          <div class="period-panel" id="panel-all">
+            <div class="pp-row"><span class="pp-key">Lucro</span><span class="pp-val" id="pa-profit" style="color:var(--green)">R$ 0,00</span></div>
+            <div class="pp-row"><span class="pp-key">Saldo Total vendido</span><span class="pp-val" id="pa-revenue" style="color:var(--green)">R$ 0,00</span></div>
+            <div class="pp-row"><span class="pp-key">Gastos</span><span class="pp-val red" id="pa-expense">R$ 0,00</span></div>
+            <div class="pp-row"><span class="pp-key">Depósitos</span><span class="pp-val" id="pa-deposit" style="color:var(--blue-2)">R$ 0,00</span></div>
+            <div class="pp-row"><span class="pp-key">Valor Total</span><span class="pp-val" id="pa-total" style="color:var(--amber)">R$ 0,00</span></div>
+          </div>
+          <div class="period-panel" id="panel-year">
+            <div class="pp-row"><span class="pp-key">Lucro</span><span class="pp-val" id="py-profit" style="color:var(--green)">R$ 0,00</span></div>
+            <div class="pp-row"><span class="pp-key">Saldo Total vendido</span><span class="pp-val" id="py-revenue" style="color:var(--green)">R$ 0,00</span></div>
+            <div class="pp-row"><span class="pp-key">Gastos</span><span class="pp-val red" id="py-expense">R$ 0,00</span></div>
+            <div class="pp-row"><span class="pp-key">Depósitos</span><span class="pp-val" id="py-deposit" style="color:var(--blue-2)">R$ 0,00</span></div>
+            <div class="pp-row"><span class="pp-key">Valor Total</span><span class="pp-val" id="py-total" style="color:var(--amber)">R$ 0,00</span></div>
+          </div>
+          <div class="period-panel" id="panel-custom">
+            <div class="pp-row"><span class="pp-key">Lucro</span><span class="pp-val" id="pc-profit" style="color:var(--green)">R$ 0,00</span></div>
+            <div class="pp-row"><span class="pp-key">Saldo Total vendido</span><span class="pp-val" id="pc-revenue" style="color:var(--green)">R$ 0,00</span></div>
+            <div class="pp-row"><span class="pp-key">Gastos</span><span class="pp-val red" id="pc-expense">R$ 0,00</span></div>
+            <div class="pp-row"><span class="pp-key">Depósitos</span><span class="pp-val" id="pc-deposit" style="color:var(--blue-2)">R$ 0,00</span></div>
+            <div class="pp-row"><span class="pp-key">Valor Total</span><span class="pp-val" id="pc-total" style="color:var(--amber)">R$ 0,00</span></div>
+            <div class="pp-row" id="pc-range-row" style="display:none;"><span class="pp-key">Período</span><span class="pp-val" id="pc-range" style="font-size:13px;">—</span></div>
+          </div>
+        </section>
+
+        </div>
+<div class="page" id="page-analise" data-title="Análise" data-sub="Gráficos e distribuição">
+        <button class="page-back" onclick="goHome()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Voltar</button>
+<!-- ANÁLISE -->
+        <section id="sec-analise" style="margin-top:30px;">
+          <div class="section-title">Análise</div>
+          <div class="charts-grid">
+            <div class="chart-card"><button class="chart-expand" onclick="zoomChart(this)" title="Ampliar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
+              <div class="chart-title" id="chart-bar-title">Últimos 7 dias</div>
+              <canvas id="chart-bar" height="180"></canvas>
+              <div class="chart-legend"><span><i style="background:#7fb0ff"></i>Lucro</span><span><i style="background:#2f4fb0"></i>Gastos</span><span><i style="background:#5b8bff"></i>Saldo</span></div>
+            </div>
+            <div class="chart-card"><button class="chart-expand" onclick="zoomChart(this)" title="Ampliar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
+              <div class="chart-title">Distribuição — toque para ver detalhes</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;">
+                <div style="position:relative;">
+                  <canvas id="chart-pie" height="180" style="cursor:pointer;touch-action:none;"></canvas>
+                  <div id="pie-tooltip" style="display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#1c1c27;border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:10px 14px;font-size:12.5px;text-align:center;pointer-events:none;min-width:100px;z-index:10;"></div>
+                </div>
+                <div style="position:relative;">
+                  <canvas id="chart-pie2" height="180" style="cursor:pointer;touch-action:none;"></canvas>
+                  <div id="pie2-tooltip" style="display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#1c1c27;border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:10px 14px;font-size:12.5px;text-align:center;pointer-events:none;min-width:100px;z-index:10;"></div>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px;">
+                <div class="chart-legend" id="pie-legend" style="font-size:11px;"></div>
+                <div class="chart-legend" id="pie2-legend" style="font-size:11px;"></div>
+              </div>
+            </div>
+          </div>
+          <div class="chart-card"><button class="chart-expand" onclick="zoomChart(this)" title="Ampliar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
+            <div class="chart-title" id="chart-area-title">Saldo acumulado no período</div>
+            <canvas id="chart-area" height="190"></canvas>
+            <div class="chart-legend"><span><i style="background:#7da0ff"></i>Saldo acumulado</span></div>
+          </div>
+        </section>
+
+        </div>
+<div class="page" id="page-emp" data-title="Empréstimos &amp; Crédito" data-sub="Dívidas e parcelas">
+        <button class="page-back" onclick="goHome()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Voltar</button>
+<!-- EMPRÉSTIMOS & CRÉDITO -->
+        <section id="sec-emp" style="margin-top:30px;">
+          <div class="section-title">Empréstimos &amp; Crédito</div>
+          <div class="section-tabs">
+            <button class="section-tab active-purple" onclick="showSection('loans',this,'active-purple')">🏦 Empréstimos</button>
+            <button class="section-tab" onclick="showSection('credits',this,'active-cyan')">💳 Crédito</button>
+          </div>
+          <div class="section-content visible" id="section-loans">
+            <div class="loan-list" id="loan-list"><div style="color:var(--muted);font-size:13.5px;padding:6px 0;">Nenhum empréstimo ativo.</div></div>
+          </div>
+          <div class="section-content" id="section-credits">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:10px;flex-wrap:wrap;">
+              <span style="font-size:11.5px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;">Compras parceladas</span>
+              <button class="date-apply-btn" onclick="openModal('creditpay')" style="color:var(--cyan);border-color:rgba(52,198,214,.3);background:rgba(52,198,214,.08);">💳 Pagar parcela</button>
+            </div>
+            <div class="credit-list" id="credit-list"><div style="color:var(--muted);font-size:13.5px;padding:6px 0;">Nenhuma compra no crédito.</div></div>
+          </div>
+        </section>
+
+        </div>
+<div class="page" id="page-recv" data-title="A Receber" data-sub="Dívidas e valores a receber">
+        <button class="page-back" onclick="goHome()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Voltar</button>
+        <section style="margin-top:30px;">
+          <div class="section-title">A Receber</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+            <span style="font-size:13px;color:var(--muted);max-width:540px;">Dinheiro que vão te pagar (empréstimos a alguém, divisões, mesada...). No dia da quitação, entra no saldo automaticamente.</span>
+            <button class="date-apply-btn" onclick="openModal('recv')" style="color:#2dd4bf;border-color:rgba(45,212,191,.35);background:rgba(45,212,191,.08);">📥 Adicionar</button>
+          </div>
+          <div class="loan-list" id="recv-list"></div>
+        </section>
+        </div>
+<div class="page" id="page-gastos" data-title="Gastos" data-sub="Tudo que saiu">
+        <button class="page-back" onclick="goHome()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Voltar</button>
+<!-- GASTOS -->
+        <section id="sec-gastos" style="margin-top:30px;">
+          <div class="section-title">Gastos</div>
+          <div class="history-list" id="expense-list"></div>
+        </section>
+
+        </div>
+<div class="page" id="page-hist" data-title="Histórico" data-sub="Todos os lançamentos">
+        <button class="page-back" onclick="goHome()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Voltar</button>
+<!-- HISTÓRICO -->
+        <section id="sec-hist" style="margin-top:30px;">
+          <div class="section-title">Histórico</div>
+          <div class="history-list" id="history-list"></div>
+        </section>
+
+        </div>
+<div class="page" id="page-notes" data-title="Anotações" data-sub="Suas notas">
+        <button class="page-back" onclick="goHome()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Voltar</button>
+<!-- ANOTAÇÕES -->
+        <section id="sec-notes" style="margin-top:30px;">
+          <div class="section-title">Anotações</div>
+          <div class="notes-area"><textarea id="notes-input" placeholder="Escreva algo aqui..."></textarea></div>
+        </section>
+</div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- MODAL VENDA -->
+<div class="modal-overlay" id="modal-sale">
+  <div class="modal"><button class="modal-x" onclick="closeModals()" title="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <h3>Nova <span class="c-green">Venda</span></h3>
+    <div class="inp-group"><label>Preço de custo (R$)</label><input type="number" id="s-cost" placeholder="250" min="0" step="0.01"></div>
+    <div class="inp-group"><label>Preço de venda (R$)</label><input type="number" id="s-sale" placeholder="350" min="0" step="0.01"></div>
+    <div class="inp-group"><label>Motivo / descrição</label><textarea id="s-reason" placeholder="Ex: Tênis Nike..."></textarea></div>
+    <div class="toggle-row" id="sale-gasto-toggle-row">
+      <span class="toggle-label">Adicionar valor pago em Gasto?</span>
+      <label class="toggle"><input type="checkbox" id="s-add-expense" onchange="onSaleExpenseToggle()"><span class="toggle-slider"></span></label>
+    </div>
+    <div id="sale-expense-fields" style="display:none;">
+      <div class="inp-group"><label>Valor gasto (R$) — ex: custo do produto</label><input type="number" id="s-expense-val" placeholder="0" min="0" step="0.01"></div>
+      <div class="inp-group"><label>Descrição do gasto</label><input type="text" id="s-expense-reason" placeholder="Ex: Custo do produto..."></div>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModals()">Cancelar</button>
+      <button class="btn-ok g" onclick="addSale()">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DEPÓSITO -->
+<div class="modal-overlay" id="modal-deposit">
+  <div class="modal"><button class="modal-x" onclick="closeModals()" title="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <h3>Adicionar <span class="c-blue">Depósito</span></h3>
+    <div class="inp-group"><label>Valor (R$)</label><input type="number" id="d-amount" placeholder="500" min="0" step="0.01"></div>
+    <div class="inp-group"><label>Motivo</label><textarea id="d-reason" placeholder="Ex: Entrada de dinheiro..."></textarea></div>
+    <div class="toggle-row"><span class="toggle-label">📅 Agendar p/ data futura</span><label class="toggle"><input type="checkbox" id="d-sched" onchange="onSchedToggle('d')"><span class="toggle-slider"></span></label></div>
+    <div id="d-sched-fields" style="display:none;">
+      <div class="inp-group"><label>Data em que vai entrar no saldo</label><input type="date" id="d-sched-date"></div>
+      <div class="toggle-row"><span class="toggle-label">⏳ Tempo indeterminado</span><label class="toggle"><input type="checkbox" id="d-sched-indef" onchange="onSchedIndef('d')"><span class="toggle-slider"></span></label></div>
+    </div>
+    
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModals()">Cancelar</button>
+      <button class="btn-ok b" onclick="addDeposit()">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL GASTO -->
+<div class="modal-overlay" id="modal-expense">
+  <div class="modal"><button class="modal-x" onclick="closeModals()" title="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <h3>Registrar <span class="c-red">Gasto</span></h3>
+    <div class="inp-group"><label>Valor (R$)</label><input type="number" id="e-amount" placeholder="100" min="0" step="0.01"></div>
+    <div class="inp-group"><label>Motivo do gasto</label><textarea id="e-reason" placeholder="Ex: Conta de luz..."></textarea></div>
+    <div class="toggle-row"><span class="toggle-label">📅 Agendar p/ data futura</span><label class="toggle"><input type="checkbox" id="e-sched" onchange="onSchedToggle('e')"><span class="toggle-slider"></span></label></div>
+    <div id="e-sched-fields" style="display:none;">
+      <div class="inp-group"><label>Data em que vai sair do saldo</label><input type="date" id="e-sched-date"></div>
+      <div class="toggle-row"><span class="toggle-label">⏳ Tempo indeterminado</span><label class="toggle"><input type="checkbox" id="e-sched-indef" onchange="onSchedIndef('e')"><span class="toggle-slider"></span></label></div>
+    </div>
+    
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModals()">Cancelar</button>
+      <button class="btn-ok r" onclick="addExpense()">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL A RECEBER -->
+<div class="modal-overlay" id="modal-recv">
+  <div class="modal"><button class="modal-x" onclick="closeModals()" title="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <h3>📥 <span style="color:#2dd4bf">A Receber</span></h3>
+    <div class="inp-group"><label>Descrição (de quem / do quê)</label><input type="text" id="r-desc" placeholder="Ex: Irmã — metade das canetinhas"></div>
+    <div class="inp-group"><label>Valor (R$)</label><input type="number" id="r-amount" placeholder="50" min="0" step="0.01"></div>
+    <div class="inp-group"><label>📅 Data de início (quando começou)</label><input type="date" id="r-start"></div>
+    <div class="toggle-row"><span class="toggle-label">⏳ Tempo indeterminado<br><span style="font-size:11px;color:var(--muted-2)">não sei quando vou receber</span></span><label class="toggle"><input type="checkbox" id="r-indef" onchange="onRecvIndef()"><span class="toggle-slider"></span></label></div>
+    <div class="inp-group" id="r-due-group"><label>📅 Data de quitação (quando vai cair no saldo)</label><input type="date" id="r-due"></div>
+    <div class="modal-info info-cyan">No dia da quitação o valor é <strong>somado ao saldo automaticamente</strong>. Com "tempo indeterminado", fica pendente até você tocar em "Recebido".</div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModals()">Cancelar</button>
+      <button class="btn-ok c" onclick="addRecv()">Adicionar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CORREÇÃO — menu de botões -->
+<div class="modal-overlay" id="modal-deduct">
+  <div class="modal"><button class="modal-x" onclick="closeModals()" title="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <h3>🔧 <span class="c-orange">Correção</span></h3>
+    <p style="font-size:.74rem;color:var(--muted);margin-bottom:16px;letter-spacing:.5px;">O que deseja corrigir?</p>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <button class="act-btn orange-btn" style="flex-direction:row;justify-content:flex-start;gap:12px;padding:14px 18px;font-size:.85rem;" onclick="closeModals();openModal('corr-saldo')"><span>🔧</span>Corrigir Saldo</button>
+      <button class="act-btn profit-btn" style="flex-direction:row;justify-content:flex-start;gap:12px;padding:14px 18px;font-size:.85rem;" onclick="closeModals();openModal('corr-lucro')"><span>📊</span>Corrigir Lucro</button>
+      <button class="act-btn red-btn" style="flex-direction:row;justify-content:flex-start;gap:12px;padding:14px 18px;font-size:.85rem;" onclick="closeModals();openModal('corr-gasto')"><span>💸</span>Corrigir Gasto</button>
+      <button class="act-btn purple-btn" style="flex-direction:row;justify-content:flex-start;gap:12px;padding:14px 18px;font-size:.85rem;" onclick="closeModals();openModal('corr-emp')"><span>🏦</span>Corrigir Empréstimo</button>
+      <button class="act-btn cyan-btn" style="flex-direction:row;justify-content:flex-start;gap:12px;padding:14px 18px;font-size:.85rem;" onclick="closeModals();openModal('corr-cred')"><span>💳</span>Corrigir Crédito</button>
+    </div>
+    <button class="btn-cancel" style="width:100%;margin-top:14px;" onclick="closeModals()">Cancelar</button>
+  </div>
+</div>
+
+<!-- MODAL CORRIGIR SALDO -->
+<div class="modal-overlay" id="modal-corr-saldo">
+  <div class="modal"><button class="modal-x" onclick="closeModals()" title="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <h3>🔧 <span class="c-orange">Corrigir Saldo</span></h3>
+    <div class="inp-group"><label>Valor (R$)</label><input type="number" id="cs-amount" placeholder="50" min="0" step="0.01"></div>
+    <div class="inp-group"><label>Motivo / Descrição</label><textarea id="cs-reason" placeholder="Ex: Ajuste de saldo..."></textarea></div>
+    <div class="modal-btns" style="margin-top:18px;">
+      <button class="btn-ok r" style="flex:1;" onclick="doCorr('saldo','rem','cs-amount','cs-reason')">➖ Remover</button>
+      <button class="btn-ok g" style="flex:1;" onclick="doCorr('saldo','add','cs-amount','cs-reason')">➕ Adicionar</button>
+    </div>
+    <button class="btn-cancel" style="width:100%;margin-top:10px;" onclick="closeModals()">Cancelar</button>
+  </div>
+</div>
+
+<!-- MODAL CORRIGIR LUCRO -->
+<div class="modal-overlay" id="modal-corr-lucro">
+  <div class="modal"><button class="modal-x" onclick="closeModals()" title="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <h3>📊 <span class="c-green">Corrigir Lucro</span></h3>
+    <div class="inp-group"><label>Valor (R$)</label><input type="number" id="cl-amount" placeholder="50" min="0" step="0.01"></div>
+    <div class="inp-group"><label>Motivo / Descrição</label><textarea id="cl-reason" placeholder="Ex: Ajuste de lucro..."></textarea></div>
+    <div class="modal-btns" style="margin-top:18px;">
+      <button class="btn-ok r" style="flex:1;" onclick="doCorr('lucro','rem','cl-amount','cl-reason')">➖ Remover</button>
+      <button class="btn-ok g" style="flex:1;" onclick="doCorr('lucro','add','cl-amount','cl-reason')">➕ Adicionar</button>
+    </div>
+    <button class="btn-cancel" style="width:100%;margin-top:10px;" onclick="closeModals()">Cancelar</button>
+  </div>
+</div>
+
+<!-- MODAL CORRIGIR GASTO -->
+<div class="modal-overlay" id="modal-corr-gasto">
+  <div class="modal"><button class="modal-x" onclick="closeModals()" title="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <h3>💸 <span class="c-red">Corrigir Gasto</span></h3>
+    <div class="inp-group"><label>Valor (R$)</label><input type="number" id="cg-amount" placeholder="50" min="0" step="0.01"></div>
+    <div class="inp-group"><label>Motivo / Descrição</label><textarea id="cg-reason" placeholder="Ex: Conta de luz..."></textarea></div>
+    <div class="modal-btns" style="margin-top:18px;">
+      <button class="btn-ok r" style="flex:1;" onclick="doCorr('gasto','rem','cg-amount','cg-reason')">➖ Remover</button>
+      <button class="btn-ok g" style="flex:1;" onclick="doCorr('gasto','add','cg-amount','cg-reason')">➕ Adicionar</button>
+    </div>
+    <button class="btn-cancel" style="width:100%;margin-top:10px;" onclick="closeModals()">Cancelar</button>
+  </div>
+</div>
+
+<!-- MODAL CORRIGIR EMPRÉSTIMO -->
+<div class="modal-overlay" id="modal-corr-emp">
+  <div class="modal"><button class="modal-x" onclick="closeModals()" title="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <h3>🏦 <span class="c-purple">Corrigir Empréstimo</span></h3>
+    <div class="inp-group"><label>Valor (R$)</label><input type="number" id="ce-amount" placeholder="50" min="0" step="0.01"></div>
+    <div class="inp-group"><label>Motivo / Descrição</label><textarea id="ce-reason" placeholder="Ex: Pgto empréstimo banco..."></textarea></div>
+    <div class="modal-btns" style="margin-top:18px;">
+      <button class="btn-ok r" style="flex:1;" onclick="doCorr('emprestimo','rem','ce-amount','ce-reason')">➖ Remover</button>
+      <button class="btn-ok g" style="flex:1;" onclick="doCorr('emprestimo','add','ce-amount','ce-reason')">➕ Adicionar</button>
+    </div>
+    <button class="btn-cancel" style="width:100%;margin-top:10px;" onclick="closeModals()">Cancelar</button>
+  </div>
+</div>
+
+<!-- MODAL CORRIGIR CRÉDITO -->
+<div class="modal-overlay" id="modal-corr-cred">
+  <div class="modal"><button class="modal-x" onclick="closeModals()" title="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <h3>💳 <span class="c-cyan">Corrigir Crédito</span></h3>
+    <div class="inp-group"><label>Valor (R$)</label><input type="number" id="cc-amount" placeholder="50" min="0" step="0.01"></div>
+    <div class="inp-group"><label>Motivo / Descrição</label><textarea id="cc-reason" placeholder="Ex: Pgto cartão..."></textarea></div>
+    <div class="modal-btns" style="margin-top:18px;">
+      <button class="btn-ok r" style="flex:1;" onclick="doCorr('credito','rem','cc-amount','cc-reason')">➖ Remover</button>
+      <button class="btn-ok g" style="flex:1;" onclick="doCorr('credito','add','cc-amount','cc-reason')">➕ Adicionar</button>
+    </div>
+    <button class="btn-cancel" style="width:100%;margin-top:10px;" onclick="closeModals()">Cancelar</button>
+  </div>
+</div>
+
+<!-- MODAL ADICIONAR LUCRO -->
+<div class="modal-overlay" id="modal-profit">
+  <div class="modal"><button class="modal-x" onclick="closeModals()" title="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <h3>Adicionar <span class="c-green">Lucro</span></h3>
+    <div class="inp-group"><label>Valor a adicionar (R$)</label><input type="number" id="ap-amount" placeholder="50" min="0" step="0.01"></div>
+    <div class="inp-group"><label>Motivo</label><textarea id="ap-reason" placeholder="Ex: Bônus, ajuste..."></textarea></div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModals()">Cancelar</button>
+      <button class="btn-ok g" onclick="addProfit()">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- MODAL EMPRÉSTIMO -->
+<div class="modal-overlay" id="modal-loan">
+  <div class="modal"><button class="modal-x" onclick="closeModals()" title="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <h3>Novo <span class="c-purple">Empréstimo</span></h3>
+    <div class="inp-group"><label>Descrição / Nome</label><input type="text" id="l-name" placeholder="Ex: Empréstimo banco..."></div>
+    <div class="inp-group"><label>Valor emprestado (R$)</label><input type="number" id="l-amount" placeholder="1000" min="0" step="0.01"></div>
+    <div class="toggle-row">
+      <span class="toggle-label">Tem juros?</span>
+      <label class="toggle"><input type="checkbox" id="l-has-interest" onchange="toggleLoanInterest()"><span class="toggle-slider"></span></label>
+    </div>
+    <div id="l-interest-fields" style="display:none;">
+      <div class="inp-group"><label>Taxa de juros (% ao mês)</label><input type="number" id="l-interest-rate" placeholder="2.5" min="0" step="0.01"></div>
+    </div>
+    <div class="inp-group"><label>Data de início</label><input type="date" id="l-date"></div>
+    <div class="inp-group"><label>Prazo (meses)</label><input type="number" id="l-months" placeholder="12" min="1" step="1"></div>
+    <div class="modal-info info-purple" id="l-preview" style="display:none;"></div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModals()">Cancelar</button>
+      <button class="btn-ok p" onclick="addLoan()">Adicionar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PAGAR EMPRESTIMO -->
+<div class="modal-overlay" id="modal-loanpay">
+  <div class="modal"><button class="modal-x" onclick="closeModals()" title="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <h3>Pagar <span class="c-purple">Empréstimo</span></h3>
+    <div class="modal-info info-purple" id="lp-info"></div>
+    <div class="inp-group"><label>Valor a pagar agora (R$)</label><input type="number" id="lp-amount" placeholder="0" min="0.01" step="0.01" oninput="onLoanAmountInput()"></div>
+    <div class="modal-info" id="lp-balance-info" style="display:none;"></div>
+    <div class="toggle-row" style="margin-bottom:0;">
+      <span class="toggle-label">Descontar do saldo total</span>
+      <label class="toggle"><input type="checkbox" id="lp-deduct-balance" checked onchange="onLoanAmountInput()"><span class="toggle-slider"></span></label>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModals()">Cancelar</button>
+      <button class="btn-ok p" onclick="payLoan()">Confirmar Pagamento</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL COMPRA CRÉDITO -->
+<div class="modal-overlay" id="modal-credit">
+  <div class="modal"><button class="modal-x" onclick="closeModals()" title="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <h3>Compra no <span class="c-cyan">Crédito</span></h3>
+    <div class="inp-group"><label>Descrição da compra</label><input type="text" id="cr-name" placeholder="Ex: Notebook Dell..."></div>
+    <div class="inp-group"><label>Valor total (R$)</label><input type="number" id="cr-amount" placeholder="2500" min="0" step="0.01" oninput="calcCreditPreview()"></div>
+    <div class="inp-group"><label>Parcelas</label><input type="number" id="cr-parcels" placeholder="12" min="1" step="1" oninput="calcCreditPreview()"></div>
+    <div class="toggle-row">
+      <span class="toggle-label">Tem juros?</span>
+      <label class="toggle"><input type="checkbox" id="cr-has-interest" onchange="toggleCreditInterest()"><span class="toggle-slider"></span></label>
+    </div>
+    <div id="cr-interest-fields" style="display:none;">
+      <div class="inp-group"><label>Juros (% ao mês)</label><input type="number" id="cr-interest-rate" placeholder="1.99" min="0" step="0.01" oninput="calcCreditPreview()"></div>
+    </div>
+    <div class="inp-group"><label>Data da compra</label><input type="date" id="cr-date"></div>
+    <div class="modal-info info-cyan" id="cr-preview" style="display:none;"></div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModals()">Cancelar</button>
+      <button class="btn-ok c" onclick="addCredit()">Adicionar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PAGAR PARCELA CRÉDITO -->
+<div class="modal-overlay" id="modal-creditpay">
+  <div class="modal"><button class="modal-x" onclick="closeModals()" title="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <h3>Pagar <span class="c-cyan">Crédito</span></h3>
+    <div class="inp-group">
+      <label>Selecionar compra</label>
+      <select id="cp-select" onchange="onCreditPaySelect()"></select>
+    </div>
+    <div class="modal-info info-cyan" id="cp-info" style="display:none;"></div>
+    <div class="inp-group" id="cp-amount-group" style="display:none;"><label>Valor a pagar agora (R$)</label><input type="number" id="cp-amount" placeholder="0" min="0.01" step="0.01" oninput="onCreditAmountInput()"></div>
+    <div class="modal-info" id="cp-balance-info" style="display:none;"></div>
+    <div class="toggle-row" id="cp-deduct-row" style="display:none;margin-bottom:0;">
+      <span class="toggle-label">Descontar do saldo total</span>
+      <label class="toggle"><input type="checkbox" id="cp-deduct-balance" checked onchange="onCreditAmountInput()"><span class="toggle-slider"></span></label>
+    </div>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModals()">Cancelar</button>
+      <button class="btn-ok c" onclick="payCreditInstallment()">Confirmar Pagamento</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONFIRMAR EXCLUSÃO -->
+<div class="confirm-modal-overlay" id="confirm-overlay">
+  <div class="confirm-modal">
+    <h4>Excluir registro?</h4>
+    <p id="confirm-desc">Essa ação não pode ser desfeita.</p>
+    <div class="confirm-btns">
+      <button class="confirm-cancel" onclick="closeConfirm()">Cancelar</button>
+      <button class="confirm-delete" onclick="confirmDelete()">Excluir</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DETALHE CARTÃO -->
+<div class="modal-overlay" id="modal-card-detail">
+  <div class="modal" style="max-width:420px;">
+    <h3 id="card-detail-title">Entradas</h3>
+    <div id="card-detail-list" style="max-height:55vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
+    <div class="modal-btns" style="margin-top:14px;">
+      <button class="btn-cancel" onclick="closeModals()">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<div class="zoom-overlay" id="chart-zoom" onclick="if(event.target===this)closeZoom()">
+  <div class="zoom-bar"><button class="zoom-close" onclick="closeZoom()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div id="zoom-host" onclick="if(event.target===this)closeZoom()"></div>
+</div>
+
+<div id="toast"></div>
+<div id="toast-error"></div>
+<div class="overlay" id="overlay" onclick="closeMenu()"></div>
+
+<script>
+
+// ── PARTICLES ──────────────────────────────────────────
+const IS_MOBILE=window.matchMedia('(max-width:768px)').matches;
+// ── NUMPAD ──────────────────────────────────────────────
+function buildNumpad(containerId,dotsId,onKey){
+  const dots=document.getElementById(dotsId);
+  for(let i=0;i<4;i++){const d=document.createElement('div');d.className='pin-dot';d.id=dotsId+'-'+i;dots.appendChild(d);}
+  const pad=document.getElementById(containerId);
+  ['1','2','3','4','5','6','7','8','9','del','0','ok'].forEach(k=>{
+    const btn=document.createElement('button');btn.className='num-btn'+(k==='del'?' del':'');
+    btn.textContent=k==='del'?'⌫':k==='ok'?'OK':k;
+    if(k==='ok')btn.style.color='var(--green)';
+    btn.onclick=()=>onKey(k);pad.appendChild(btn);
+  });
+}
+
+// ── INIT LOGIN PAGE ────────────────────────────────────
+let unlocked = false;
+// login page is shown by default via CSS (position:fixed)
+
+// ── RELÓGIO ────────────────────────────────────────────
+function tick(){
+  const now=new Date();const brt=new Date(now.toLocaleString('en-US',{timeZone:'America/Sao_Paulo'}));
+  const h=String(brt.getHours()).padStart(2,'0'),m=String(brt.getMinutes()).padStart(2,'0'),s=String(brt.getSeconds()).padStart(2,'0');
+  document.getElementById('clock').textContent=h+':'+m+':'+s;
+}
+tick();setInterval(tick,1000);
+
+// ── STORAGE ────────────────────────────────────────────
+function load(){try{return JSON.parse(localStorage.getItem('am_v2')||'[]');}catch{return [];}}
+function save(d){localStorage.setItem('am_v2',JSON.stringify(d));}
+
+// ── A RECEBER / AGENDADOS ──────────────────────────────
+function loadRecv(){try{return JSON.parse(localStorage.getItem('am_recv')||'[]');}catch(e){return [];}}
+function saveRecv(d){localStorage.setItem('am_recv',JSON.stringify(d));}
+function daysBetween(a,b){var d1=new Date(a+'T00:00:00');var d2=new Date(b+'T00:00:00');return Math.round((d2-d1)/86400000);}
+function addScheduled(effect,desc,amount,due){var r=loadRecv();r.push({id:Date.now()+Math.floor(Math.random()*1000),desc:desc,amount:amount,effect:effect,start:todayStrBRT(),due:due||null,indefinite:!due,done:false,doneTs:null});saveRecv(r);}
+function addRecv(){
+  var desc=document.getElementById('r-desc').value.trim();
+  var amount=parseFloat(document.getElementById('r-amount').value);
+  var start=document.getElementById('r-start').value||todayStrBRT();
+  var indef=document.getElementById('r-indef').checked;
+  var due=document.getElementById('r-due').value;
+  if(isNaN(amount)||amount<=0){showToast('Informe um valor válido!');return;}
+  if(!desc){showToast('Escreva uma descrição');return;}
+  if(!indef&&!due){showToast('Escolha a data de quitação ou marque tempo indeterminado');return;}
+  var r=loadRecv();
+  r.push({id:Date.now()+Math.floor(Math.random()*1000),desc:desc,amount:amount,effect:'in',start:start,due:indef?null:due,indefinite:indef,done:false,doneTs:null});
+  saveRecv(r);refreshUI();closeModals();
+  showToast(indef?'📥 A receber adicionado (sem data)':'📥 A receber até '+fmtDateShort(due));
+}
+function processScheduled(){
+  var r=loadRecv(); if(!r.length)return;
+  var today=todayStrBRT(); var data=load(); var changed=false, credited=0, debited=0;
+  r.forEach(function(it){
+    if(it.done||!it.due)return;
+    if(it.due<=today){
+      var ts=Date.now()+Math.floor(Math.random()*1000);
+      if(it.effect==='out'){data.push({type:'expense',amount:it.amount,reason:'Agendado: '+it.desc,date:it.due,ts:ts});debited+=it.amount;}
+      else{data.push({type:'deposit',amount:it.amount,reason:'Recebido: '+it.desc,date:it.due,ts:ts});credited+=it.amount;}
+      it.done=true; it.doneTs=ts; changed=true;
+    }
+  });
+  if(changed){save(data);saveRecv(r);
+    if(credited>0)setTimeout(function(){showToast('💰 +'+brl(credited)+' entrou no saldo (a receber quitado)');},250);
+    if(debited>0)setTimeout(function(){showToast('📉 −'+brl(debited)+' saiu (gasto agendado)');},600);
+  }
+}
+function settleRecv(id){
+  var r=loadRecv(); var it=null; for(var i=0;i<r.length;i++){if(r[i].id===id){it=r[i];break;}}
+  if(!it||it.done)return;
+  var data=load(); var ts=Date.now();
+  if(it.effect==='out')data.push({type:'expense',amount:it.amount,reason:'Agendado: '+it.desc,date:todayStrBRT(),ts:ts});
+  else data.push({type:'deposit',amount:it.amount,reason:'Recebido: '+it.desc,date:todayStrBRT(),ts:ts});
+  save(data); it.done=true; it.doneTs=ts; saveRecv(r); refreshUI();
+  showToast(it.effect==='out'?'✓ Pago: −'+brl(it.amount):'✓ Recebido: +'+brl(it.amount));
+}
+function deleteRecv(id){var r=loadRecv().filter(function(x){return x.id!==id;});saveRecv(r);refreshUI();showToast('Item removido');}
+function onRecvIndef(){var on=document.getElementById('r-indef').checked;document.getElementById('r-due-group').style.display=on?'none':'block';}
+function onSchedToggle(p){var on=document.getElementById(p+'-sched').checked;document.getElementById(p+'-sched-fields').style.display=on?'block':'none';}
+function onSchedIndef(p){var on=document.getElementById(p+'-sched-indef').checked;var d=document.getElementById(p+'-sched-date');if(d&&d.parentElement)d.parentElement.style.display=on?'none':'block';}
+function resetSched(p){var s=document.getElementById(p+'-sched');if(!s)return;s.checked=false;var fl=document.getElementById(p+'-sched-fields');if(fl)fl.style.display='none';var inf=document.getElementById(p+'-sched-indef');if(inf)inf.checked=false;var d=document.getElementById(p+'-sched-date');if(d){d.value='';if(d.parentElement)d.parentElement.style.display='block';}}
+function refreshSched(){
+  var r=loadRecv();
+  var pendingIn=r.filter(function(it){return !it.done&&it.effect==='in';});
+  var totalIn=pendingIn.reduce(function(s,it){return s+it.amount;},0);
+  var ve=document.getElementById('val-recv'); if(ve)ve.textContent=brl(totalIn);
+  var vc=document.getElementById('val-recv-count'); if(vc)vc.textContent=pendingIn.length+' pendente'+(pendingIn.length!==1?'s':'');
+  var list=document.getElementById('recv-list'); if(!list)return;
+  var today=todayStrBRT();
+  var pend=r.filter(function(it){return !it.done;}).sort(function(a,b){if(!a.due)return 1;if(!b.due)return -1;return a.due<b.due?-1:1;});
+  var done=r.filter(function(it){return it.done;}).sort(function(a,b){return (b.doneTs||0)-(a.doneTs||0);}).slice(0,10);
+  function card(it){
+    var isOut=it.effect==='out'; var badge,when;
+    if(it.indefinite||!it.due){badge='<span class="li-badge warn">Sem data</span>';when='Tempo indeterminado';}
+    else{var days=daysBetween(today,it.due);
+      if(days<0){badge='<span class="li-badge alert">Vencido</span>';when='Venceu '+fmtDateShort(it.due);}
+      else if(days===0){badge='<span class="li-badge ok">Cai hoje</span>';when='Cai hoje';}
+      else{badge='<span class="li-badge '+(isOut?'alert':'ok')+'">'+(isOut?'A pagar':'A receber')+'</span>';when='Cai em '+fmtDateShort(it.due)+' ('+days+' dia'+(days!==1?'s':'')+')';}
+    }
+    return '<div class="loan-item"><div class="li-top"><div class="li-name">'+(isOut?'📤 ':'📥 ')+it.desc+'</div>'+badge+'</div>'+
+      '<div class="li-details">'+
+      '<div class="li-detail"><div class="li-detail-label">Valor</div><div class="li-detail-val '+(isOut?'red':'green')+'">'+(isOut?'−':'+')+brl(it.amount)+'</div></div>'+
+      '<div class="li-detail"><div class="li-detail-label">Início</div><div class="li-detail-val">'+(it.start?fmtDateShort(it.start):'—')+'</div></div>'+
+      '<div class="li-detail"><div class="li-detail-label">Quitação</div><div class="li-detail-val">'+when+'</div></div>'+
+      '</div>'+
+      '<div class="li-actions"><button class="li-pay-btn '+(isOut?'purple-pay':'cyan-pay')+'" onclick="settleRecv('+it.id+')">'+(isOut?'💸 Pagar agora':'✅ Recebido')+'</button><button class="li-del-btn" onclick="deleteRecv('+it.id+')">✕</button></div></div>';
+  }
+  var html='';
+  if(!pend.length&&!done.length){html='<div style="color:var(--muted);font-size:13.5px;padding:6px 0;">Nada a receber por enquanto. Toque em "Adicionar".</div>';}
+  else{
+    html+=pend.map(card).join('');
+    if(done.length){
+      html+='<div style="margin:20px 0 10px;font-size:11.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted-2);">Concluídos</div>';
+      html+=done.map(function(it){return '<div class="loan-item" style="opacity:.55;"><div class="li-top"><div class="li-name">'+(it.effect==='out'?'📤 ':'📥 ')+it.desc+'</div><span class="li-badge ok">'+(it.effect==='out'?'Pago':'Recebido')+'</span></div><div class="li-details"><div class="li-detail"><div class="li-detail-label">Valor</div><div class="li-detail-val">'+brl(it.amount)+'</div></div><div class="li-detail"><div class="li-detail-label">Em</div><div class="li-detail-val">'+(it.doneTs?fmtDate(it.doneTs):'—')+'</div></div></div></div>';}).join('');
+    }
+  }
+  list.innerHTML=html;
+}
+
+function loadLoans(){try{return JSON.parse(localStorage.getItem('am_loans')||'[]');}catch{return [];}}
+function saveLoans(d){localStorage.setItem('am_loans',JSON.stringify(d));}
+function loadCredits(){try{return JSON.parse(localStorage.getItem('am_credits')||'[]');}catch{return [];}}
+function saveCredits(d){localStorage.setItem('am_credits',JSON.stringify(d));}
+
+// ── UTILS ───────────────────────────────────────────────
+function todayStrBRT(){
+  const now=new Date();const brt=new Date(now.toLocaleString('en-US',{timeZone:'America/Sao_Paulo'}));
+  return brt.getFullYear()+'-'+String(brt.getMonth()+1).padStart(2,'0')+'-'+String(brt.getDate()).padStart(2,'0');
+}
+function brl(v){return 'R$ '+Math.abs(v).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');}
+function fmtDate(ts){
+  const d=new Date(new Date(ts).toLocaleString('en-US',{timeZone:'America/Sao_Paulo'}));
+  return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+}
+function fmtDateShort(str){if(!str)return '—';const[y,m,d]=str.split('-');return d+'/'+m+'/'+y;}
+function inRange(entry,days){
+  if(days===0)return true;
+  if(days==='today')return entry.date===todayStrBRT();
+  return entry.ts>=Date.now()-days*86400000;
+}
+function inCustomRange(entry,from,to){
+  if(!from&&!to)return true;
+  const d=entry.date;
+  if(from&&d<from)return false;
+  if(to&&d>to)return false;
+  return true;
+}
+
+// ── CALC PERIODO ───────────────────────────────────────
+function calcPeriod(entries,days){
+  return entries.filter(e=>inRange(e,days)).reduce((a,e)=>{
+    if(e.type==='sale'){a.revenue+=e.sale;a.profit+=e.profit;}
+    if(e.type==='expense')a.expense+=e.amount;
+    if(e.type==='sale-cost')a.expense+=e.amount;
+    if(e.type==='deposit')a.deposit+=e.amount;
+    if(e.type==='deduct')a.profit-=e.amount;
+    if(e.type==='profit')a.profit+=e.amount;
+    return a;
+  },{revenue:0,profit:0,expense:0,deposit:0});
+}
+function calcPeriodCustom(entries,from,to){
+  return entries.filter(e=>inCustomRange(e,from,to)).reduce((a,e)=>{
+    if(e.type==='sale'){a.revenue+=e.sale;a.profit+=e.profit;}
+    if(e.type==='expense')a.expense+=e.amount;
+    if(e.type==='sale-cost')a.expense+=e.amount;
+    if(e.type==='deposit')a.deposit+=e.amount;
+    if(e.type==='deduct')a.profit-=e.amount;
+    if(e.type==='profit')a.profit+=e.amount;
+    return a;
+  },{revenue:0,profit:0,expense:0,deposit:0});
+}
+function calcTotals(entries){
+  return entries.reduce((a,e)=>{
+    if(e.type==='sale'){a.total+=e.sale;a.profit+=e.profit;}
+    if(e.type==='expense'){a.total-=e.amount;a.expense+=e.amount;a.expenseCount++;}
+    if(e.type==='sale-cost'){a.expense+=e.amount;a.expenseCount++;}
+    if(e.type==='deposit')a.total+=e.amount;
+    if(e.type==='deduct'){a.profit-=e.amount;a.total-=e.amount;}
+    if(e.type==='profit'){a.profit+=e.amount;a.total+=e.amount;}
+    return a;
+  },{total:0,profit:0,expense:0,expenseCount:0});
+}
+
+// ── JUROS EMPRÉSTIMO: atualiza saldo devedor a cada mês sem pagamento ──
+function updateLoansInterest(){
+  const loans=loadLoans();
+  const today=todayStrBRT();
+  let changed=false;
+  loans.forEach(loan=>{
+    if(loan.paid||!loan.interestRate)return;
+    // verifica quantos meses desde último update
+    const lastUpdate=loan.lastInterestUpdate||loan.date;
+    if(!lastUpdate)return;
+    const last=new Date(lastUpdate+'T00:00:00');
+    const now=new Date(today+'T00:00:00');
+    let months=0;
+    let d=new Date(last);
+    while(d<now){
+      d.setMonth(d.getMonth()+1);
+      if(d<=now)months++;
+    }
+    if(months>0){
+      for(let i=0;i<months;i++){
+        loan.currentAmount=loan.currentAmount*(1+loan.interestRate/100);
+      }
+      loan.lastInterestUpdate=today;
+      changed=true;
+    }
+  });
+  if(changed)saveLoans(loans);
+}
+
+// ── JUROS CRÉDITO: atualiza parcelas em atraso ──
+function updateCreditsInterest(){
+  const credits=loadCredits();
+  const today=todayStrBRT();
+  let changed=false;
+  credits.forEach(cr=>{
+    if(cr.paidParcels>=cr.totalParcels)return;
+    if(!cr.interestRate)return;
+    // Se passou o vencimento da parcela atual sem pagar, juros aumenta
+    const lastPay=cr.lastPayDate||cr.date;
+    if(!lastPay)return;
+    const last=new Date(lastPay+'T00:00:00');
+    const now=new Date(today+'T00:00:00');
+    let months=0;
+    let d=new Date(last);
+    while(d<now){
+      d.setMonth(d.getMonth()+1);
+      if(d<=now)months++;
+    }
+    // meses esperados de pagamento - meses pagos
+    const expectedPaid=Math.min(months,cr.totalParcels);
+    const overdue=expectedPaid-cr.paidParcels;
+    if(overdue>0&&cr.lastOverdueCheck!==today){
+      // Adiciona juros sobre o valor restante
+      const remaining=cr.totalParcels-cr.paidParcels;
+      const currentInstall=cr.currentInstallment||cr.installmentAmount;
+      cr.currentInstallment=currentInstall*(1+cr.interestRate/100);
+      cr.lastOverdueCheck=today;
+      changed=true;
+    }
+  });
+  if(changed)saveCredits(credits);
+}
+
+// ── REFRESH UI ─────────────────────────────────────────
+let customFrom='',customTo='';
+let currentPeriod='today';
+
+function refreshUI(){
+  updateLoansInterest();
+  updateCreditsInterest();
+  try{processScheduled();}catch(e){}
+  const data=load();
+  const totals=calcTotals(data);
+  document.getElementById('val-total').textContent=brl(totals.total);
+  document.getElementById('val-total').className='card-value'+(totals.total<0?' red-val':'');
+  document.getElementById('val-profit').textContent=brl(totals.profit);
+  document.getElementById('val-profit').className='card-value green'+(totals.profit<0?' red-val':'');
+  document.getElementById('val-expense').textContent=brl(totals.expense);
+  document.getElementById('val-expense-count').textContent=totals.expenseCount+' registro'+(totals.expenseCount!==1?'s':'');
+
+  const periods=[{days:'today',pre:'pt'},{days:7,pre:'p7'},{days:30,pre:'p30'},{days:0,pre:'pa'}];
+  periods.forEach(({days,pre})=>{
+    const c=calcPeriod(data,days);
+    document.getElementById(pre+'-profit').textContent=brl(c.profit);
+    document.getElementById(pre+'-revenue').textContent=brl(c.revenue);
+    document.getElementById(pre+'-expense').textContent=brl(c.expense);
+    document.getElementById(pre+'-deposit').textContent=brl(c.deposit);
+    const totalEl=document.getElementById(pre+'-total');
+    if(totalEl)totalEl.textContent=brl(c.revenue+c.deposit-c.expense);
+  });
+  // Year
+  const cy=calcPeriodYear(data);
+  ['profit','revenue','expense','deposit'].forEach(k=>{const el=document.getElementById('py-'+k);if(el)el.textContent=brl(cy[k]);});
+  const pyTot=document.getElementById('py-total');if(pyTot)pyTot.textContent=brl(cy.revenue+cy.deposit-cy.expense);
+
+  // Custom period
+  if(customFrom||customTo){
+    const cc=calcPeriodCustom(data,customFrom,customTo);
+    document.getElementById('pc-profit').textContent=brl(cc.profit);
+    document.getElementById('pc-revenue').textContent=brl(cc.revenue);
+    document.getElementById('pc-expense').textContent=brl(cc.expense);
+    document.getElementById('pc-deposit').textContent=brl(cc.deposit);
+    const pcTot=document.getElementById('pc-total');if(pcTot)pcTot.textContent=brl(cc.revenue+cc.deposit-cc.expense);
+    document.getElementById('pc-range-row').style.display='flex';
+    document.getElementById('pc-range').textContent=(customFrom?fmtDateShort(customFrom):'início')+' → '+(customTo?fmtDateShort(customTo):'hoje');
+  }
+
+  // Histórico
+  const hl=document.getElementById('history-list');
+  const sorted=[...data].sort((a,b)=>b.ts-a.ts).slice(0,60);
+  if(!sorted.length){hl.innerHTML='<div style="color:var(--muted);font-size:.8rem;padding:10px 0;">Nenhum registro ainda.</div>';} else {
+    hl.innerHTML=sorted.map(e=>{
+      const delBtn=`<button class="del-btn" onclick="askDelete(${e.ts})">✕</button>`;
+      if(e.type==='sale')return `<div class="history-item"><div class="hi-left"><div class="hi-type sale">Venda</div><div class="hi-reason">${e.reason||'—'}</div><div class="hi-date">${fmtDate(e.ts)}</div></div><div class="hi-right"><div class="hi-amount green">+${brl(e.sale)}</div><div class="hi-profit">Lucro +${brl(e.profit)}</div></div>${delBtn}</div>`;
+      if(e.type==='expense')return `<div class="history-item"><div class="hi-left"><div class="hi-type expense">Gasto</div><div class="hi-reason">${e.reason||'—'}</div><div class="hi-date">${fmtDate(e.ts)}</div></div><div class="hi-right"><div class="hi-amount red">−${brl(e.amount)}</div></div>${delBtn}</div>`;
+      if(e.type==='sale-cost')return `<div class="history-item"><div class="hi-left"><div class="hi-type expense">Custo Venda</div><div class="hi-reason">${e.reason||'—'}</div><div class="hi-date">${fmtDate(e.ts)}</div></div><div class="hi-right"><div class="hi-amount orange">${brl(e.amount)}</div></div>${delBtn}</div>`;
+      if(e.type==='deposit')return `<div class="history-item"><div class="hi-left"><div class="hi-type deposit">Depósito</div><div class="hi-reason">${e.reason||'—'}</div><div class="hi-date">${fmtDate(e.ts)}</div></div><div class="hi-right"><div class="hi-amount blue">+${brl(e.amount)}</div></div>${delBtn}</div>`;
+      if(e.type==='deduct')return `<div class="history-item"><div class="hi-left"><div class="hi-type deduct">− Lucro</div><div class="hi-reason">${e.reason||'—'}</div><div class="hi-date">${fmtDate(e.ts)}</div></div><div class="hi-right"><div class="hi-amount orange">−${brl(e.amount)}</div></div>${delBtn}</div>`;
+      if(e.type==='profit')return `<div class="history-item"><div class="hi-left"><div class="hi-type sale">+ Lucro</div><div class="hi-reason">${e.reason||'—'}</div><div class="hi-date">${fmtDate(e.ts)}</div></div><div class="hi-right"><div class="hi-amount green">+${brl(e.amount)}</div></div>${delBtn}</div>`;
+      if(e.type==='loan-pay')return `<div class="history-item"><div class="hi-left"><div class="hi-type loan">Pgto Empréstimo</div><div class="hi-reason">${e.reason||'—'}</div><div class="hi-date">${fmtDate(e.ts)}</div></div><div class="hi-right"><div class="hi-amount purple">−${brl(e.amount)}</div></div>${delBtn}</div>`;
+      if(e.type==='credit-pay')return `<div class="history-item"><div class="hi-left"><div class="hi-type credit-pay">Pgto Crédito</div><div class="hi-reason">${e.reason||'—'}</div><div class="hi-date">${fmtDate(e.ts)}</div></div><div class="hi-right"><div class="hi-amount cyan">−${brl(e.amount)}</div></div>${delBtn}</div>`;
+      return '';
+    }).join('');
+  }
+
+  // Lista somente de Gastos
+  const el=document.getElementById('expense-list');
+  const expenses=data.filter(e=>e.type==='expense'||e.type==='sale-cost').sort((a,b)=>b.ts-a.ts);
+  if(!expenses.length){el.innerHTML='<div style="color:var(--muted);font-size:.8rem;padding:10px 0;">Nenhum gasto registrado.</div>';} else {
+    el.innerHTML=expenses.map(e=>{
+      const delBtn=`<button class="del-btn" onclick="askDelete(${e.ts})">✕</button>`;
+      if(e.type==='sale-cost')return `<div class="history-item"><div class="hi-left"><div class="hi-type expense">Custo Venda</div><div class="hi-reason">${e.reason||'—'}</div><div class="hi-date">${fmtDate(e.ts)}</div></div><div class="hi-right"><div class="hi-amount orange">${brl(e.amount)}</div></div>${delBtn}</div>`;
+      return `<div class="history-item"><div class="hi-left"><div class="hi-type expense">Gasto</div><div class="hi-reason">${e.reason||'—'}</div><div class="hi-date">${fmtDate(e.ts)}</div></div><div class="hi-right"><div class="hi-amount red">−${brl(e.amount)}</div></div>${delBtn}</div>`;
+    }).join('');
+  }
+
+
+  // Empréstimos
+  try{refreshLoans();}catch(e){}
+  // Créditos
+  try{refreshCredits();}catch(e){}
+  try{refreshSched();}catch(e){}
+}
+
+function refreshLoans(){
+  const loans=loadLoans();
+  const ll=document.getElementById('loan-list');
+  const active=loans.filter(l=>!l.paid);
+  const totalOwed=active.reduce((s,l)=>s+l.currentAmount,0);
+  document.getElementById('val-loans').textContent=brl(totalOwed);
+  document.getElementById('val-loans-count').textContent=active.length+' ativo'+(active.length!==1?'s':'');
+
+  if(!loans.length){ll.innerHTML='<div style="color:var(--muted);font-size:.8rem;padding:6px 0;">Nenhum empréstimo ativo.</div>';return;}
+  ll.innerHTML=loans.map(loan=>{
+    const paidAmt=loan.originalAmount-loan.currentAmount;
+    const pct=Math.min(100,Math.max(0,((loan.originalAmount-loan.currentAmount)/loan.originalAmount)*100));
+    const badge=loan.paid?'<span class="li-badge ok">Quitado</span>':loan.interestRate?'<span class="li-badge alert">Com juros</span>':'<span class="li-badge warn">Sem juros</span>';
+    return `<div class="loan-item">
+      <div class="li-top"><div class="li-name">${loan.name}</div>${badge}</div>
+      <div class="li-progress"><div class="li-progress-bar purple" style="width:${loan.paid?100:pct}%"></div></div>
+      <div class="li-details">
+        <div class="li-detail"><div class="li-detail-label">Valor original</div><div class="li-detail-val">${brl(loan.originalAmount)}</div></div>
+        <div class="li-detail"><div class="li-detail-label">Saldo devedor</div><div class="li-detail-val ${loan.paid?'green':'purple'}">${loan.paid?'Quitado':brl(loan.currentAmount)}</div></div>
+        ${loan.interestRate?`<div class="li-detail"><div class="li-detail-label">Juros/mês</div><div class="li-detail-val red">${loan.interestRate}%</div></div>`:''}
+        <div class="li-detail"><div class="li-detail-label">Início</div><div class="li-detail-val">${fmtDateShort(loan.date)}</div></div>
+      </div>
+      ${!loan.paid?`<div class="li-actions"><button class="li-pay-btn purple-pay" onclick="openLoanPay(${loan.id})">💸 Pagar</button><button class="li-del-btn" onclick="deleteLoan(${loan.id})">✕</button></div>`:'<div class="li-actions"><button class="li-del-btn" onclick="deleteLoan('+loan.id+')">✕ Remover</button></div>'}
+    </div>`;
+  }).join('');
+}
+
+function refreshCredits(){
+  const credits=loadCredits();
+  const cl=document.getElementById('credit-list');
+  const active=credits.filter(c=>c.paidParcels<c.totalParcels);
+  const totalDue=active.reduce((s,c)=>{
+    const install=c.currentInstallment||c.installmentAmount;
+    return s+install*(c.totalParcels-c.paidParcels);
+  },0);
+  document.getElementById('val-credit').textContent=brl(totalDue);
+  document.getElementById('val-credit-count').textContent=active.length+' compra'+(active.length!==1?'s':'')+' ativa'+(active.length!==1?'s':'');
+
+  if(!credits.length){cl.innerHTML='<div style="color:var(--muted);font-size:.8rem;padding:6px 0;">Nenhuma compra no crédito.</div>';return;}
+  cl.innerHTML=credits.map(cr=>{
+    const pct=Math.min(100,(cr.paidParcels/cr.totalParcels)*100);
+    const install=cr.currentInstallment||cr.installmentAmount;
+    const remaining=cr.totalParcels-cr.paidParcels;
+    const done=cr.paidParcels>=cr.totalParcels;
+    const badge=done?'<span class="li-badge ok">Quitado</span>':cr.interestRate?'<span class="li-badge alert">Com juros</span>':'<span class="li-badge warn">Sem juros</span>';
+    return `<div class="credit-item">
+      <div class="li-top"><div class="li-name">${cr.name}</div>${badge}</div>
+      <div class="li-progress"><div class="li-progress-bar cyan" style="width:${pct}%"></div></div>
+      <div class="li-details">
+        <div class="li-detail"><div class="li-detail-label">Total</div><div class="li-detail-val">${brl(cr.totalAmount)}</div></div>
+        <div class="li-detail"><div class="li-detail-label">Parcela</div><div class="li-detail-val cyan">${brl(install)}</div></div>
+        <div class="li-detail"><div class="li-detail-label">Pagas/Total</div><div class="li-detail-val">${cr.paidParcels}/${cr.totalParcels}</div></div>
+        ${cr.interestRate?`<div class="li-detail"><div class="li-detail-label">Juros/mês</div><div class="li-detail-val red">${cr.interestRate}%</div></div>`:''}
+        <div class="li-detail"><div class="li-detail-label">Restante</div><div class="li-detail-val ${done?'green':'cyan'}">${done?'Quitado':brl(install*remaining)}</div></div>
+      </div>
+      ${!done?`<div class="li-actions"><button class="li-pay-btn cyan-pay" onclick="openCreditPay(${cr.id})">💳 Pagar parcela</button><button class="li-del-btn" onclick="deleteCredit(${cr.id})">✕</button></div>`:'<div class="li-actions"><button class="li-del-btn" onclick="deleteCredit('+cr.id+')">✕ Remover</button></div>'}
+    </div>`;
+  }).join('');
+}
+
+function calcPeriodYear(entries){
+  const now=new Date();const brt=new Date(now.toLocaleString('en-US',{timeZone:'America/Sao_Paulo'}));
+  const year=brt.getFullYear();
+  return entries.filter(e=>{
+    const d=new Date(new Date(e.ts).toLocaleString('en-US',{timeZone:'America/Sao_Paulo'}));
+    return d.getFullYear()===year;
+  }).reduce((a,e)=>{
+    if(e.type==='sale'){a.revenue+=e.sale;a.profit+=e.profit;}
+    if(e.type==='expense')a.expense+=e.amount;
+    if(e.type==='sale-cost')a.expense+=e.amount;
+    if(e.type==='deposit')a.deposit+=e.amount;
+    if(e.type==='deduct')a.profit-=e.amount;
+    if(e.type==='profit')a.profit+=e.amount;
+    return a;
+  },{revenue:0,profit:0,expense:0,deposit:0});
+}
+
+function showPeriod(key,btn){
+  document.querySelectorAll('.period-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.period-panel').forEach(p=>p.classList.remove('visible'));
+  const panel=document.getElementById('panel-'+key);
+  if(panel)panel.classList.add('visible');
+  const cdf=document.getElementById('custom-date-filter');
+  if(key==='custom'){cdf.classList.add('visible');}else{cdf.classList.remove('visible');}
+  currentPeriod=key;
+  if(typeof drawCharts==='function')drawCharts();
+}
+
+function applyCustomDate(){
+  customFrom=document.getElementById('date-from').value;
+  customTo=document.getElementById('date-to').value;
+  currentPeriod='custom';
+  refreshUI();
+  showToast('Período aplicado!');
+}
+
+// ── CARD DETAIL MODAL ──────────────────────────────────
+function openCardDetail(type){
+  const data=load();
+  let filtered,title;
+  if(type==='total'){
+    title='Entradas de Saldo';
+    filtered=data.filter(e=>e.type==='deposit'||e.type==='sale').sort((a,b)=>b.ts-a.ts);
+  } else if(type==='profit'){
+    title='Entradas de Lucro';
+    filtered=data.filter(e=>e.type==='sale'||e.type==='profit'||e.type==='deduct').sort((a,b)=>b.ts-a.ts);
+  } else if(type==='expense'){
+    title='Gastos Registrados';
+    filtered=data.filter(e=>e.type==='expense'||e.type==='sale-cost').sort((a,b)=>b.ts-a.ts);
+  }
+  document.getElementById('card-detail-title').textContent=title;
+  const list=document.getElementById('card-detail-list');
+  if(!filtered.length){list.innerHTML='<div style="color:var(--muted);font-size:.8rem;padding:10px 0;">Nenhum registro.</div>';} else {
+    list.innerHTML=filtered.map(e=>{
+      if(e.type==='sale')return `<div class="history-item"><div class="hi-left"><div class="hi-type sale">Venda</div><div class="hi-reason">${e.reason||'—'}</div><div class="hi-date">${fmtDate(e.ts)}</div></div><div class="hi-right"><div class="hi-amount green">+${brl(e.sale)}</div><div class="hi-profit">Lucro +${brl(e.profit)}</div></div></div>`;
+      if(e.type==='deposit')return `<div class="history-item"><div class="hi-left"><div class="hi-type deposit">Depósito</div><div class="hi-reason">${e.reason||'—'}</div><div class="hi-date">${fmtDate(e.ts)}</div></div><div class="hi-right"><div class="hi-amount blue">+${brl(e.amount)}</div></div></div>`;
+      if(e.type==='profit')return `<div class="history-item"><div class="hi-left"><div class="hi-type sale">+ Lucro</div><div class="hi-reason">${e.reason||'—'}</div><div class="hi-date">${fmtDate(e.ts)}</div></div><div class="hi-right"><div class="hi-amount green">+${brl(e.amount)}</div></div></div>`;
+      if(e.type==='deduct')return `<div class="history-item"><div class="hi-left"><div class="hi-type deduct">− Lucro</div><div class="hi-reason">${e.reason||'—'}</div><div class="hi-date">${fmtDate(e.ts)}</div></div><div class="hi-right"><div class="hi-amount orange">−${brl(e.amount)}</div></div></div>`;
+      if(e.type==='expense')return `<div class="history-item"><div class="hi-left"><div class="hi-type expense">Gasto</div><div class="hi-reason">${e.reason||'—'}</div><div class="hi-date">${fmtDate(e.ts)}</div></div><div class="hi-right"><div class="hi-amount red">−${brl(e.amount)}</div></div></div>`;
+      return '';
+    }).join('');
+  }
+  closeModals();
+  document.getElementById('modal-card-detail').classList.add('open');
+  lockScroll();
+}
+
+// ── SECTION TABS ───────────────────────────────────────
+function showSection(key,btn,activeClass){
+  document.querySelectorAll('.section-tab').forEach(t=>{t.classList.remove('active-purple');t.classList.remove('active-cyan');});
+  btn.classList.add(activeClass);
+  document.querySelectorAll('.section-content').forEach(c=>c.classList.remove('visible'));
+  document.getElementById('section-'+key).classList.add('visible');
+}
+// ── AMPLIAR GRÁFICO ────────────────────────────────────
+var _zoomReturn=null;
+function zoomChart(btn){
+  var card=btn.closest('.chart-card'); if(!card)return;
+  _zoomReturn={parent:card.parentNode,next:card.nextSibling};
+  document.getElementById('zoom-host').appendChild(card);
+  document.getElementById('chart-zoom').classList.add('open');
+  lockScroll();
+  requestAnimationFrame(function(){requestAnimationFrame(function(){try{drawCharts();}catch(e){}});});
+}
+function closeZoom(){
+  var host=document.getElementById('zoom-host');
+  var card=host.firstElementChild;
+  if(card&&_zoomReturn){_zoomReturn.parent.insertBefore(card,_zoomReturn.next);}
+  _zoomReturn=null;
+  document.getElementById('chart-zoom').classList.remove('open');
+  unlockScroll();
+  requestAnimationFrame(function(){requestAnimationFrame(function(){try{drawCharts();}catch(e){}});});
+}
+
+// ── MODALS ─────────────────────────────────────────────
+// ── BLOQUEIO DE SCROLL (mantém modal centralizado no celular) ──
+let _lockedScrollY=0;
+function lockScroll(){
+  if(document.body.classList.contains('modal-locked'))return;
+  _lockedScrollY=window.scrollY||window.pageYOffset||0;
+  document.body.style.top=(-_lockedScrollY)+'px';
+  document.body.classList.add('modal-locked');
+}
+function unlockScroll(){
+  if(!document.body.classList.contains('modal-locked'))return;
+  document.body.classList.remove('modal-locked');
+  document.body.style.top='';
+  window.scrollTo(0,_lockedScrollY);
+}
+
+function openModal(type){
+  closeModals();
+  // preenche data padrão
+  const today=todayStrBRT();
+  if(type==='loan'){document.getElementById('l-date').value=today;calcLoanPreview();}
+  if(type==='credit'){document.getElementById('cr-date').value=today;document.getElementById('cr-preview').style.display='none';}
+  if(type==='creditpay'){populateCreditSelect();}
+  if(type==='deduct'){onCorrecaoTypeChange();}
+  if(type==='recv'){var rs=document.getElementById('r-start');if(rs)rs.value=todayStrBRT();var ri=document.getElementById('r-indef');if(ri)ri.checked=false;var rg=document.getElementById('r-due-group');if(rg)rg.style.display='block';var rd=document.getElementById('r-due');if(rd)rd.value='';}
+  if(type==='deposit')resetSched('d');
+  if(type==='expense')resetSched('e');
+  document.getElementById('modal-'+type).classList.add('open');
+  lockScroll();
+  const firstInput=document.querySelector('#modal-'+type+' input');
+  if(firstInput)setTimeout(()=>firstInput.focus(),180);
+}
+function closeModals(){document.querySelectorAll('.modal-overlay').forEach(m=>m.classList.remove('open'));unlockScroll();}
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',function(e){if(e.target===this)closeModals();}));
+
+// ── VENDA / DEPOSITO / GASTO / DEDUCT ──────────────────
+function onSaleExpenseToggle(){
+  const checked=document.getElementById('s-add-expense').checked;
+  document.getElementById('sale-expense-fields').style.display=checked?'block':'none';
+}
+function addSale(){
+  const cost=parseFloat(document.getElementById('s-cost').value);
+  const sale=parseFloat(document.getElementById('s-sale').value);
+  const reason=document.getElementById('s-reason').value.trim();
+  if(isNaN(cost)||isNaN(sale)||cost<0||sale<0){showToast('Preencha custo e venda!');return;}
+  const profit=sale-cost;
+  const data=load();
+  const ts=Date.now();
+  data.push({type:'sale',cost,sale,profit,reason,date:todayStrBRT(),ts});
+  // se toggle de gasto ativado
+  const addExp=document.getElementById('s-add-expense').checked;
+  if(addExp){
+    const expVal=parseFloat(document.getElementById('s-expense-val').value)||0;
+    const expReason=document.getElementById('s-expense-reason').value.trim()||reason;
+    if(expVal>0){
+      data.push({type:'sale-cost',amount:expVal,reason:expReason||'Custo da venda',date:todayStrBRT(),ts:ts+1});
+    }
+  }
+  save(data);refreshUI();closeModals();showToast('✓ Venda +'+brl(sale)+' — Lucro +'+brl(profit));
+}
+function addDeposit(){
+  const amount=parseFloat(document.getElementById('d-amount').value);
+  const reason=document.getElementById('d-reason').value.trim();
+  if(isNaN(amount)||amount<=0){showToast('Informe um valor válido!');return;}
+  var sc=document.getElementById('d-sched');
+  if(sc&&sc.checked){
+    var indef=document.getElementById('d-sched-indef').checked;
+    var due=document.getElementById('d-sched-date').value;
+    if(!indef&&!due){showToast('Escolha a data ou marque indeterminado');return;}
+    addScheduled('in',reason||'Depósito agendado',amount,indef?null:due);
+    refreshUI();closeModals();showToast(indef?'📅 Depósito pendente (sem data)':'📅 Depósito agendado p/ '+fmtDateShort(due));
+    return;
+  }
+  const data=load();
+  data.push({type:'deposit',amount,reason,date:todayStrBRT(),ts:Date.now()});
+  save(data);refreshUI();closeModals();showToast('✓ Depósito +'+brl(amount)+' adicionado');
+}
+function addExpense(){
+  const amount=parseFloat(document.getElementById('e-amount').value);
+  const reason=document.getElementById('e-reason').value.trim();
+  if(isNaN(amount)||amount<=0){showToast('Informe um valor válido!');return;}
+  var sc=document.getElementById('e-sched');
+  if(sc&&sc.checked){
+    var indef=document.getElementById('e-sched-indef').checked;
+    var due=document.getElementById('e-sched-date').value;
+    if(!indef&&!due){showToast('Escolha a data ou marque indeterminado');return;}
+    addScheduled('out',reason||'Gasto agendado',amount,indef?null:due);
+    refreshUI();closeModals();showToast(indef?'📅 Gasto pendente (sem data)':'📅 Gasto agendado p/ '+fmtDateShort(due));
+    return;
+  }
+  const data=load();
+  data.push({type:'expense',amount,reason,date:todayStrBRT(),ts:Date.now()});
+  save(data);refreshUI();closeModals();showToast('✓ Gasto −'+brl(amount)+' registrado');
+}
+function onCorrecaoTypeChange(){}
+function doCorrecao(dir){doCorr('saldo',dir,'dc-amount','dc-reason');}
+function doCorr(t,dir,amtId,reasonId){
+  const amount=parseFloat(document.getElementById(amtId).value);
+  const reason=(document.getElementById(reasonId).value||'').trim()||'Correção';
+  if(isNaN(amount)||amount<=0){showToast('Informe um valor válido!');return;}
+  const data=load();
+  const ts=Date.now();
+  const dateStr=todayStrBRT();
+  if(t==='saldo'){
+    if(dir==='add'){data.push({type:'deposit',amount,reason:'[Correção] '+reason,date:dateStr,ts});showToast('✓ Saldo +'+brl(amount)+' corrigido');}
+    else{data.push({type:'expense',amount,reason:'[Correção] '+reason,date:dateStr,ts});showToast('✓ Saldo −'+brl(amount)+' corrigido');}
+  } else if(t==='lucro'){
+    if(dir==='add'){data.push({type:'profit',amount,reason:'[Correção] '+reason,date:dateStr,ts});showToast('✓ Lucro +'+brl(amount)+' corrigido');}
+    else{data.push({type:'deduct',amount,reason:'[Correção] '+reason,date:dateStr,ts});showToast('✓ Lucro −'+brl(amount)+' corrigido');}
+  } else if(t==='gasto'){
+    if(dir==='add'){data.push({type:'expense',amount,reason,date:dateStr,ts});showToast('✓ Gasto +'+brl(amount)+' registrado');}
+    else{data.push({type:'deposit',amount,reason:'[Estorno Gasto] '+reason,date:dateStr,ts});showToast('✓ Gasto de '+brl(amount)+' revertido');}
+  } else if(t==='emprestimo'){
+    if(dir==='add'){data.push({type:'loan-pay',amount,reason:'Pgto empréstimo: '+reason,date:dateStr,ts});showToast('✓ Pgto empréstimo +'+brl(amount)+' registrado');}
+    else{data.push({type:'deposit',amount,reason:'[Estorno Empréstimo] '+reason,date:dateStr,ts});showToast('✓ Empréstimo de '+brl(amount)+' estornado');}
+  } else if(t==='credito'){
+    if(dir==='add'){data.push({type:'credit-pay',amount,reason:'Pgto crédito: '+reason,date:dateStr,ts});showToast('✓ Pgto crédito +'+brl(amount)+' registrado');}
+    else{data.push({type:'deposit',amount,reason:'[Estorno Crédito] '+reason,date:dateStr,ts});showToast('✓ Crédito de '+brl(amount)+' estornado');}
+  }
+  save(data);refreshUI();closeModals();
+}
+// compat com chamadas antigas
+function addCorrecao(){doCorrecao('single');}
+function addDeduct(){doCorrecao('single');}
+function addProfit(){
+  const amount=parseFloat(document.getElementById('ap-amount').value);
+  const reason=document.getElementById('ap-reason').value.trim();
+  if(isNaN(amount)||amount<=0){showToast('Informe um valor válido!');return;}
+  const data=load();
+  data.push({type:'profit',amount,reason,date:todayStrBRT(),ts:Date.now()});
+  save(data);refreshUI();closeModals();showToast('✓ Lucro +'+brl(amount)+' adicionado');
+}
+
+// ── EMPRÉSTIMO ─────────────────────────────────────────
+function toggleLoanInterest(){
+  const has=document.getElementById('l-has-interest').checked;
+  document.getElementById('l-interest-fields').style.display=has?'block':'none';
+  calcLoanPreview();
+}
+function calcLoanPreview(){
+  const amount=parseFloat(document.getElementById('l-amount').value)||0;
+  const rate=parseFloat(document.getElementById('l-interest-rate').value)||0;
+  const months=parseInt(document.getElementById('l-months').value)||0;
+  const has=document.getElementById('l-has-interest').checked;
+  const preview=document.getElementById('l-preview');
+  if(amount<=0){preview.style.display='none';return;}
+  preview.style.display='block';
+  if(!has){
+    preview.innerHTML=`<strong>Sem juros:</strong> Valor fixo de <strong>${brl(amount)}</strong> para quitar.`;
+  } else if(rate>0&&months>0){
+    const total=amount*Math.pow(1+rate/100,months);
+    const monthly=total/months;
+    preview.innerHTML=`<strong>Com ${rate}% a.m.:</strong> Total a pagar em ${months} meses: <strong>${brl(total)}</strong><br>Parcela estimada: <strong>${brl(monthly)}/mês</strong>`;
+  } else {
+    preview.innerHTML='Preencha a taxa e prazo para ver a estimativa.';
+  }
+}
+function addLoan(){
+  const name=document.getElementById('l-name').value.trim();
+  const amount=parseFloat(document.getElementById('l-amount').value);
+  const hasInterest=document.getElementById('l-has-interest').checked;
+  const rate=hasInterest?parseFloat(document.getElementById('l-interest-rate').value)||0:0;
+  const date=document.getElementById('l-date').value||todayStrBRT();
+  const months=parseInt(document.getElementById('l-months').value)||0;
+  if(!name||isNaN(amount)||amount<=0){showToast('Preencha nome e valor!');return;}
+  const loans=loadLoans();
+  loans.push({id:Date.now(),name,originalAmount:amount,currentAmount:amount,interestRate:rate,date,months,paid:false,paidAmount:0,lastInterestUpdate:date});
+  saveLoans(loans);refreshUI();closeModals();showToast('🏦 Empréstimo adicionado!');
+}
+let currentLoanPayId=null;
+function openLoanPay(id){
+  const loans=loadLoans();
+  const loan=loans.find(l=>l.id===id);
+  if(!loan)return;
+  currentLoanPayId=id;
+  const totals=calcTotals(load());
+  document.getElementById('lp-info').innerHTML=
+    `<strong>${loan.name}</strong><br>`+
+    `Saldo devedor: <strong style="color:var(--purple)">${brl(loan.currentAmount)}</strong>`+
+    (loan.interestRate?`<br>Juros: ${loan.interestRate}% ao mês`:'')+
+    `<br>Seu saldo atual: <strong style="color:var(--green)">${brl(totals.total)}</strong>`;
+  document.getElementById('lp-amount').value=loan.currentAmount.toFixed(2);
+  document.getElementById('lp-deduct-balance').checked=true;
+  onLoanAmountInput();
+  closeModals();
+  document.getElementById('modal-loanpay').classList.add('open');
+}
+function onLoanAmountInput(){
+  const amount=parseFloat(document.getElementById('lp-amount').value)||0;
+  const deduct=document.getElementById('lp-deduct-balance').checked;
+  const bi=document.getElementById('lp-balance-info');
+  if(amount<=0){bi.style.display='none';return;}
+  const totals=calcTotals(load());
+  const after=totals.total-amount;
+  bi.style.display='block';
+  bi.className='modal-info'+(deduct?(after<0?' warn':''):'');
+  if(deduct){
+    bi.innerHTML=`Saldo após pagamento: <strong style="color:${after<0?'var(--red)':'var(--green)'}">${after<0?'−':''}${brl(after)}</strong>`+
+      (after<0?`<br>⚠️ Saldo insuficiente para esse valor`:'');
+  } else {
+    bi.innerHTML=`<strong>Sem desconto no saldo</strong> — apenas registra o pagamento.`;
+  }
+}
+function payLoan(){
+  const amount=parseFloat(document.getElementById('lp-amount').value);
+  if(isNaN(amount)||amount<=0){showToastError('⚠️ Informe um valor válido!');return;}
+  const deduct=document.getElementById('lp-deduct-balance').checked;
+  if(deduct){
+    const totals=calcTotals(load());
+    if(totals.total<amount){
+      showToastError('🚫 Saldo insuficiente! Você tem '+brl(totals.total)+' mas precisa de '+brl(amount));
+      document.getElementById('modal-loanpay').classList.add('shake-modal');
+      setTimeout(()=>document.getElementById('modal-loanpay').classList.remove('shake-modal'),500);
+      return;
+    }
+  }
+  const loans=loadLoans();
+  const loan=loans.find(l=>l.id===currentLoanPayId);
+  if(!loan)return;
+  loan.currentAmount=Math.max(0,loan.currentAmount-amount);
+  if(loan.currentAmount<=0.01){loan.paid=true;loan.currentAmount=0;}
+  saveLoans(loans);
+  const data=load();
+  if(deduct){
+    data.push({type:'expense',amount,reason:'Pgto empréstimo: '+loan.name,date:todayStrBRT(),ts:Date.now()});
+  } else {
+    data.push({type:'loan-pay',amount,reason:'Pgto: '+loan.name,date:todayStrBRT(),ts:Date.now()});
+  }
+  save(data);
+  refreshUI();closeModals();
+  showToast('💸 '+brl(amount)+' pago'+(deduct?' — descontado do saldo':'')+(loan.paid?' — Quitado! 🎉':''));
+}
+function deleteLoan(id){
+  const loans=loadLoans().filter(l=>l.id!==id);
+  saveLoans(loans);refreshUI();showToast('Empréstimo removido');
+}
+
+// ── CRÉDITO ─────────────────────────────────────────────
+function toggleCreditInterest(){
+  const has=document.getElementById('cr-has-interest').checked;
+  document.getElementById('cr-interest-fields').style.display=has?'block':'none';
+  calcCreditPreview();
+}
+function calcCreditPreview(){
+  const amount=parseFloat(document.getElementById('cr-amount').value)||0;
+  const parcels=parseInt(document.getElementById('cr-parcels').value)||0;
+  const has=document.getElementById('cr-has-interest').checked;
+  const rate=has?parseFloat(document.getElementById('cr-interest-rate').value)||0:0;
+  const preview=document.getElementById('cr-preview');
+  if(amount<=0||parcels<=0){preview.style.display='none';return;}
+  preview.style.display='block';
+  if(!has||rate===0){
+    const install=amount/parcels;
+    preview.innerHTML=`<strong>Sem juros:</strong> ${parcels}x de <strong>${brl(install)}</strong> = ${brl(amount)} total`;
+  } else {
+    // juros compostos: PMT = PV * [r(1+r)^n] / [(1+r)^n - 1]
+    const r=rate/100;
+    const pmt=amount*(r*Math.pow(1+r,parcels))/(Math.pow(1+r,parcels)-1);
+    const total=pmt*parcels;
+    preview.innerHTML=`<strong>Com ${rate}% a.m.:</strong> ${parcels}x de <strong>${brl(pmt)}</strong><br>Total: <strong>${brl(total)}</strong> (juros: ${brl(total-amount)})`;
+  }
+}
+function addCredit(){
+  const name=document.getElementById('cr-name').value.trim();
+  const amount=parseFloat(document.getElementById('cr-amount').value);
+  const parcels=parseInt(document.getElementById('cr-parcels').value)||1;
+  const hasInterest=document.getElementById('cr-has-interest').checked;
+  const rate=hasInterest?parseFloat(document.getElementById('cr-interest-rate').value)||0:0;
+  const date=document.getElementById('cr-date').value||todayStrBRT();
+  if(!name||isNaN(amount)||amount<=0){showToast('Preencha nome e valor!');return;}
+  let installment;
+  let totalAmount;
+  if(!hasInterest||rate===0){
+    installment=amount/parcels;
+    totalAmount=amount;
+  } else {
+    const r=rate/100;
+    installment=amount*(r*Math.pow(1+r,parcels))/(Math.pow(1+r,parcels)-1);
+    totalAmount=installment*parcels;
+  }
+  const credits=loadCredits();
+  credits.push({id:Date.now(),name,originalAmount:amount,totalAmount,installmentAmount:installment,currentInstallment:installment,totalParcels:parcels,paidParcels:0,interestRate:rate,date,lastPayDate:date});
+  saveCredits(credits);refreshUI();closeModals();
+  showToast('💳 Compra no crédito adicionada!');
+}
+
+let currentCreditPayId=null;
+function populateCreditSelect(){
+  const credits=loadCredits().filter(c=>c.paidParcels<c.totalParcels);
+  const sel=document.getElementById('cp-select');
+  sel.innerHTML='<option value="">— Selecione —</option>'+credits.map(c=>`<option value="${c.id}">${c.name} (${c.paidParcels}/${c.totalParcels})</option>`).join('');
+  document.getElementById('cp-info').style.display='none';
+  document.getElementById('cp-amount-group').style.display='none';
+  document.getElementById('cp-deduct-row').style.display='none';
+  document.getElementById('cp-balance-info').style.display='none';
+}
+function onCreditPaySelect(){
+  const id=parseInt(document.getElementById('cp-select').value);
+  const info=document.getElementById('cp-info');
+  const amtGroup=document.getElementById('cp-amount-group');
+  const deductRow=document.getElementById('cp-deduct-row');
+  if(!id){info.style.display='none';amtGroup.style.display='none';deductRow.style.display='none';return;}
+  const credits=loadCredits();
+  const cr=credits.find(c=>c.id===id);
+  if(!cr){info.style.display='none';return;}
+  const install=cr.currentInstallment||cr.installmentAmount;
+  const remaining=cr.totalParcels-cr.paidParcels;
+  const totals=calcTotals(load());
+  info.style.display='block';
+  info.innerHTML=
+    `<strong>${cr.name}</strong><br>`+
+    `Parcela: <strong style="color:var(--cyan)">${brl(install)}</strong> (${cr.paidParcels+1}ª de ${cr.totalParcels})<br>`+
+    `Restante após pagamento: ${remaining-1} parcela(s) — ${brl(install*(remaining-1))}`+
+    (cr.interestRate?`<br>⚠️ Juros: ${cr.interestRate}% a.m.`:'')+
+    `<br>Seu saldo atual: <strong style="color:var(--green)">${brl(totals.total)}</strong>`;
+  amtGroup.style.display='flex';
+  deductRow.style.display='flex';
+  document.getElementById('cp-amount').value=install.toFixed(2);
+  document.getElementById('cp-deduct-balance').checked=true;
+  currentCreditPayId=id;
+  onCreditAmountInput();
+}
+function onCreditAmountInput(){
+  const amount=parseFloat(document.getElementById('cp-amount').value)||0;
+  const deduct=document.getElementById('cp-deduct-balance').checked;
+  const bi=document.getElementById('cp-balance-info');
+  if(amount<=0){bi.style.display='none';return;}
+  const totals=calcTotals(load());
+  const after=totals.total-amount;
+  bi.style.display='block';
+  bi.className='modal-info'+(deduct&&after<0?' warn':'');
+  if(deduct){
+    bi.innerHTML=`Saldo após pagamento: <strong style="color:${after<0?'var(--red)':'var(--green)'}">${after<0?'−':''}${brl(after)}</strong>`+
+      (after<0?`<br>⚠️ Saldo insuficiente`:'');
+  } else {
+    bi.innerHTML=`<strong>Sem desconto no saldo</strong> — apenas registra o pagamento.`;
+  }
+}
+function openCreditPay(id){
+  openModal('creditpay');
+  setTimeout(()=>{
+    document.getElementById('cp-select').value=id;
+    onCreditPaySelect();
+  },100);
+}
+function payCreditInstallment(){
+  const id=parseInt(document.getElementById('cp-select').value)||currentCreditPayId;
+  if(!id){showToastError('⚠️ Selecione uma compra!');return;}
+  const amountPaid=parseFloat(document.getElementById('cp-amount').value);
+  if(isNaN(amountPaid)||amountPaid<=0){showToastError('⚠️ Informe o valor da parcela!');return;}
+  const deduct=document.getElementById('cp-deduct-balance').checked;
+  if(deduct){
+    const totals=calcTotals(load());
+    if(totals.total<amountPaid){
+      showToastError('🚫 Saldo insuficiente! Você tem '+brl(totals.total)+' mas precisa de '+brl(amountPaid));
+      document.getElementById('modal-creditpay').classList.add('shake-modal');
+      setTimeout(()=>document.getElementById('modal-creditpay').classList.remove('shake-modal'),500);
+      return;
+    }
+  }
+  const credits=loadCredits();
+  const cr=credits.find(c=>c.id===id);
+  if(!cr){return;}
+  if(cr.paidParcels>=cr.totalParcels){showToastError('✅ Todas as parcelas já foram pagas!');return;}
+  const install=cr.currentInstallment||cr.installmentAmount;
+  cr.paidParcels++;
+  cr.lastPayDate=todayStrBRT();
+  cr.currentInstallment=cr.installmentAmount;
+  saveCredits(credits);
+  const data=load();
+  if(deduct){
+    data.push({type:'expense',amount:amountPaid,reason:'Parcela '+cr.paidParcels+'/'+cr.totalParcels+': '+cr.name,date:todayStrBRT(),ts:Date.now()});
+  } else {
+    data.push({type:'credit-pay',amount:amountPaid,reason:'Parcela '+cr.paidParcels+'/'+cr.totalParcels+': '+cr.name,date:todayStrBRT(),ts:Date.now()});
+  }
+  save(data);
+  const done=cr.paidParcels>=cr.totalParcels;
+  refreshUI();closeModals();
+  showToast('💳 Parcela '+cr.paidParcels+'/'+cr.totalParcels+' paga'+(deduct?' — descontado do saldo':'')+(done?' 🎉 Quitado!':''));
+}
+
+function deleteCredit(id){
+  const credits=loadCredits().filter(c=>c.id!==id);
+  saveCredits(credits);refreshUI();showToast('Compra removida');
+}
+
+// ── EXCLUIR HISTÓRICO ─────────────────────────────────
+let pendingDeleteTs=null;
+function askDelete(ts){
+  pendingDeleteTs=Number(ts);
+  const data=load();
+  const entry=data.find(e=>Number(e.ts)===pendingDeleteTs);
+  if(!entry){showToast('Registro não encontrado');return;}
+  const typeMap={sale:'Venda',expense:'Gasto','sale-cost':'Custo da Venda',deposit:'Depósito',deduct:'Remoção de Lucro',profit:'Adição de Lucro','loan-pay':'Pagamento Empréstimo','credit-pay':'Pagamento Crédito'};
+  const amtText=entry.type==='sale'?brl(entry.sale):brl(entry.amount||0);
+  document.getElementById('confirm-desc').innerHTML='<strong>'+(typeMap[entry.type]||entry.type)+'</strong> de <strong>'+amtText+'</strong>'+(entry.reason?' — '+entry.reason:'')+'<br><br>Essa ação não pode ser desfeita.';
+  document.getElementById('confirm-overlay').classList.add('open');
+  lockScroll();
+}
+function closeConfirm(){pendingDeleteTs=null;document.getElementById('confirm-overlay').classList.remove('open');unlockScroll();}
+function confirmDelete(){
+  if(!pendingDeleteTs)return;
+  const data=load().filter(e=>Number(e.ts)!==pendingDeleteTs);
+  save(data);refreshUI();closeConfirm();showToast('Registro excluído');
+}
+document.getElementById('confirm-overlay').addEventListener('click',function(e){if(e.target===this)closeConfirm();});
+
+// ── TOAST ──────────────────────────────────────────────
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+function showToastError(msg){
+  const t=document.getElementById('toast-error');
+  if(!t)return;
+  t.textContent=msg;t.classList.add('show');
+  // vibrate on mobile
+  if(navigator.vibrate)navigator.vibrate([80,30,80]);
+  setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+// ── MATRIX RAIN ────────────────────────────────────────
+(function(){
+  const mc=document.getElementById('matrix-rain');
+  if(!mc||IS_MOBILE)return;
+  const mx=mc.getContext('2d');
+  function mResize(){mc.width=window.innerWidth;mc.height=window.innerHeight;}
+  mResize();window.addEventListener('resize',mResize);
+  const chars='01アイウエオカキクケコ∑∇∆⊕⊗∞≈≠≤≥←→↑↓◆◇○●'.split('');
+  const cols=Math.floor(mc.width/18);
+  const drops=Array(cols).fill(0);
+  setInterval(()=>{
+    mx.fillStyle='rgba(5,5,15,.05)';mx.fillRect(0,0,mc.width,mc.height);
+    mx.fillStyle='rgba(255,255,255,.7)';mx.font='12px monospace';
+    drops.forEach((y,i)=>{
+      const c=chars[Math.floor(Math.random()*chars.length)];
+      mx.fillText(c,i*18,y*18);
+      if(y*18>mc.height&&Math.random()>.975)drops[i]=0;
+      drops[i]++;
+    });
+  },80);
+})();
+
+
+// ── ANOTAÇÕES ──────────────────────────────────────────
+const notesEl=document.getElementById('notes-input');
+notesEl.value=localStorage.getItem('am_notes')||'';
+notesEl.addEventListener('input',()=>localStorage.setItem('am_notes',notesEl.value));
+
+// Init modal inputs
+['l-amount','l-interest-rate','l-months'].forEach(id=>{
+  const el=document.getElementById(id);
+  if(el)el.addEventListener('input',calcLoanPreview);
+});
+
+refreshUI();
+
+// ── UPDATE STATUS BAR ──────────────────────────────────
+const _origRefreshUI=refreshUI;
+refreshUI=function(){
+  _origRefreshUI();
+  const d=load();const lns=loadLoans();const crs=loadCredits();
+  const se=document.getElementById('status-entries');
+  const sl=document.getElementById('status-loans-count');
+  const sc=document.getElementById('status-credits-count');
+  if(se)se.textContent=d.length+' registro'+(d.length!==1?'s':'');
+  if(sl)sl.textContent=lns.filter(l=>!l.paid).length+' empréstimo'+(lns.filter(l=>!l.paid).length!==1?'s':'');
+  if(sc)sc.textContent=crs.filter(c=>c.paidParcels<c.totalParcels).length+' crédito'+(crs.filter(c=>c.paidParcels<c.totalParcels).length!==1?'s':'');
+  drawCharts();
+};
+
+// ── CHARTS ─────────────────────────────────────────────
+function setupCanvas(cv){
+  const r=Math.min(window.devicePixelRatio||1,2);
+  const w=cv.clientWidth,h=cv.clientHeight;
+  cv.width=w*r;cv.height=h*r;
+  const c=cv.getContext('2d');c.setTransform(r,0,0,r,0,0);
+  return {c,w,h};
+}
+// Período → janela de datas (from/to em ms, 0:0:0)
+function getPeriodRange(){
+  const t=new Date();t.setHours(0,0,0,0);
+  const today=t.getTime();
+  if(currentPeriod==='today')return {from:today,to:today+86400000-1,label:'Hoje'};
+  if(currentPeriod==='7')return {from:today-6*86400000,to:today+86400000-1,label:'7 dias'};
+  if(currentPeriod==='30')return {from:today-29*86400000,to:today+86400000-1,label:'30 dias'};
+  if(currentPeriod==='custom'){
+    const f=customFrom?new Date(customFrom+'T00:00:00').getTime():0;
+    const to=customTo?new Date(customTo+'T00:00:00').getTime()+86400000-1:today+86400000-1;
+    return {from:f,to,label:'Intervalo'};
+  }
+  if(currentPeriod==='year'){
+    const now=new Date();const brt=new Date(now.toLocaleString('en-US',{timeZone:'America/Sao_Paulo'}));
+    const y=brt.getFullYear();
+    return {from:new Date(y+'-01-01T00:00:00').getTime(),to:new Date(y+'-12-31T23:59:59').getTime(),label:'Ano '+y};
+  }
+  return {from:0,to:today+86400000-1,label:'Tudo'};
+}
+function filterByPeriod(data){
+  const {from,to}=getPeriodRange();
+  return data.filter(e=>e.ts>=from&&e.ts<=to);
+}
+
+function buildBuckets(){
+  const data=load();
+  let buckets=[];
+  const DAY=86400000;
+  if(currentPeriod==='today'){
+    const t=new Date();t.setHours(0,0,0,0);const base=t.getTime();
+    buckets=[0,1,2,3].map(i=>({label:(i*6)+'h',from:base+i*6*3600000,to:base+(i+1)*6*3600000-1,profit:0,expense:0,balance:0}));
+  } else if(currentPeriod==='year'){
+    const now=new Date();const brt=new Date(now.toLocaleString('en-US',{timeZone:'America/Sao_Paulo'}));
+    const y=brt.getFullYear();
+    buckets=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'].map((label,i)=>({
+      label,profit:0,expense:0,balance:0,
+      from:new Date(y+'-'+String(i+1).padStart(2,'0')+'-01T00:00:00').getTime(),
+      to:new Date(y+'-'+String(i+1).padStart(2,'0')+'-01T00:00:00').getTime()+32*DAY
+    }));
+  } else if(currentPeriod==='all'){
+    const months={};
+    data.forEach(e=>{const d=new Date(e.ts);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');months[k]=months[k]||{label:['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'][d.getMonth()],profit:0,expense:0,balance:0,key:k};});
+    buckets=Object.values(months).sort((a,b)=>a.key.localeCompare(b.key)).slice(-12);
+    if(!buckets.length)buckets=[{label:'\u2014',profit:0,expense:0,balance:0}];
+  } else {
+    const t=new Date();t.setHours(0,0,0,0);
+    let days;
+    if(currentPeriod==='7')days=7;
+    else if(currentPeriod==='30')days=30;
+    else{const r=getPeriodRange();days=Math.max(1,Math.min(60,Math.round((r.to-r.from)/DAY)+1));}
+    const startDay=currentPeriod==='custom'&&customFrom?new Date(customFrom+'T00:00:00').getTime():t.getTime()-(days-1)*DAY;
+    buckets=Array.from({length:days},(_,i)=>{
+      const ds=startDay+i*DAY;const d=new Date(ds);
+      return {label:d.getDate()+'/'+(d.getMonth()+1),from:ds,to:ds+DAY-1,profit:0,expense:0,balance:0};
+    });
+  }
+  filterByPeriod(data).forEach(e=>{
+    let idx;
+    if(currentPeriod==='all'){
+      const d=new Date(e.ts);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+      idx=buckets.findIndex(b=>b.key===k);
+    } else if(currentPeriod==='year'){
+      idx=buckets.findIndex(b=>e.ts>=b.from&&e.ts<b.to);
+    } else {
+      idx=buckets.findIndex(b=>e.ts>=b.from&&e.ts<=b.to);
+    }
+    if(idx<0)return;
+    if(e.type==='sale'){buckets[idx].profit+=e.profit||0;buckets[idx].balance+=e.sale||0;}
+    else if(e.type==='profit'){buckets[idx].profit+=e.amount;buckets[idx].balance+=e.amount;}
+    else if(e.type==='deduct'){buckets[idx].profit-=e.amount;buckets[idx].balance-=e.amount;}
+    else if(e.type==='expense'){buckets[idx].expense+=e.amount;buckets[idx].balance-=e.amount;}
+    else if(e.type==='sale-cost'){buckets[idx].expense+=e.amount;}
+    else if(e.type==='deposit'){buckets[idx].balance+=e.amount;}
+  });
+  return buckets;
+}
+
+function drawAreaChart(){
+  const cv=document.getElementById('chart-area');if(!cv)return;
+  const {c,w,h}=setupCanvas(cv);if(!w||!h)return;
+  const buckets=buildBuckets();
+  // saldo acumulado (running total do fluxo de caixa no período)
+  let cum=0;
+  const pts=buckets.map(b=>{cum+=b.balance;return {label:b.label,val:cum};});
+  c.clearRect(0,0,w,h);
+  const padL=44,padR=12,padT=14,padB=22;
+  const chartW=w-padL-padR,chartH=h-padT-padB;
+  if(!pts.length){return;}
+  let vmax=Math.max(0,...pts.map(p=>p.val));
+  let vmin=Math.min(0,...pts.map(p=>p.val));
+  if(vmax===vmin){vmax+=1;vmin-=1;}
+  const pad=(vmax-vmin)*0.12;vmax+=pad;vmin-=pad;
+  const X=i=>padL+(pts.length<=1?chartW/2:chartW*i/(pts.length-1));
+  const Y=v=>padT+chartH*(vmax-v)/(vmax-vmin);
+  // gridlines + labels do eixo Y
+  c.strokeStyle='rgba(255,255,255,.035)';c.lineWidth=1;
+  c.font='9px Sora,sans-serif';c.fillStyle='rgba(232,245,238,.4)';c.textAlign='right';
+  for(let i=0;i<=4;i++){
+    const v=vmax-(vmax-vmin)*i/4;const y=padT+chartH*i/4;
+    c.beginPath();c.moveTo(padL,y);c.lineTo(w-padR,y);c.stroke();
+    let lbl=Math.abs(v)>=1000?(v/1000).toFixed(1)+'k':Math.round(v);
+    c.fillText('R$'+lbl,padL-5,y+3);
+  }
+  // linha do zero destacada
+  if(vmin<0&&vmax>0){const yz=Y(0);c.strokeStyle='rgba(255,255,255,.18)';c.lineWidth=1;c.beginPath();c.moveTo(padL,yz);c.lineTo(w-padR,yz);c.stroke();}
+  // área preenchida
+  const baseY=Y(Math.max(vmin,Math.min(vmax,0)));
+  const grad=c.createLinearGradient(0,padT,0,padT+chartH);
+  grad.addColorStop(0,'rgba(91,139,255,.34)');
+  grad.addColorStop(1,'rgba(91,139,255,0)');
+  c.beginPath();
+  c.moveTo(X(0),baseY);
+  pts.forEach((p,i)=>c.lineTo(X(i),Y(p.val)));
+  c.lineTo(X(pts.length-1),baseY);
+  c.closePath();c.fillStyle=grad;c.fill();
+  // linha por cima
+  c.beginPath();
+  pts.forEach((p,i)=>{i===0?c.moveTo(X(i),Y(p.val)):c.lineTo(X(i),Y(p.val));});
+  c.strokeStyle='#7da0ff';c.lineWidth=2.4;c.lineJoin='round';c.shadowColor='rgba(91,139,255,.55)';c.shadowBlur=14;c.stroke();c.shadowBlur=0;
+  // pontos
+  c.fillStyle='#7da0ff';
+  pts.forEach((p,i)=>{c.beginPath();c.arc(X(i),Y(p.val),2.2,0,Math.PI*2);c.fill();});
+  // labels do eixo X
+  c.font='9px Sora,sans-serif';c.fillStyle='rgba(232,245,238,.45)';c.textAlign='center';
+  const step=pts.length>10?Math.ceil(pts.length/7):1;
+  pts.forEach((p,i)=>{if(i%step===0||i===pts.length-1)c.fillText(p.label,X(i),h-6);});
+}
+
+function rbar(c,x,y,w,h,r){if(r==null)r=3;r=Math.max(0,Math.min(r,w/2,h));c.beginPath();c.moveTo(x,y+h);c.lineTo(x,y+r);c.quadraticCurveTo(x,y,x+r,y);c.lineTo(x+w-r,y);c.quadraticCurveTo(x+w,y,x+w,y+r);c.lineTo(x+w,y+h);c.closePath();c.fill();}
+function drawBarChart(){
+  const cv=document.getElementById('chart-bar');if(!cv)return;
+  const {c,w,h}=setupCanvas(cv);if(!w||!h)return;
+  const data=load();
+  const range=getPeriodRange();
+  const titleEl=document.getElementById('chart-bar-title');
+  if(titleEl){
+    const map={today:'Hoje','7':'Últimos 7 dias','30':'Últimos 30 dias',year:'Este Ano',custom:'Intervalo personalizado',all:'Tudo'};
+    titleEl.textContent=map[currentPeriod]||range.label;
+  }
+  const buckets=buildBuckets();
+  const max=Math.max(1,...buckets.flatMap(b=>[Math.abs(b.profit),Math.abs(b.expense),Math.abs(b.balance)]));
+  c.clearRect(0,0,w,h);
+  const padL=24,padB=22,padT=10,padR=8;
+  const chartH=h-padB-padT,chartW=w-padL-padR;
+  c.strokeStyle='rgba(255,255,255,.035)';c.lineWidth=1;
+  for(let i=0;i<=4;i++){const y=padT+chartH*i/4;c.beginPath();c.moveTo(padL,y);c.lineTo(w-padR,y);c.stroke();}
+  const n=buckets.length;
+  const groupW=chartW/n,barW=Math.max(2,Math.min(10,groupW/3.5));
+  c.font='9px Sora,sans-serif';c.fillStyle='rgba(232,245,238,.45)';c.textAlign='center';
+  const labelStep=n>14?Math.ceil(n/8):1;
+  buckets.forEach((b,i)=>{
+    const cx=padL+groupW*(i+0.5);
+    const ph=Math.abs(b.profit)/max*chartH;
+    const eh=Math.abs(b.expense)/max*chartH;
+    const bh=Math.abs(b.balance)/max*chartH;
+    c.fillStyle='#7fb0ff';rbar(c,cx-barW*1.5,padT+chartH-ph,barW,ph);
+    c.fillStyle='#2f4fb0';rbar(c,cx-barW*.25,padT+chartH-eh,barW,eh);
+    c.fillStyle='#5b8bff';rbar(c,cx+barW*.9,padT+chartH-bh,barW,bh);
+    if(i%labelStep===0){c.fillStyle='rgba(232,245,238,.45)';c.fillText(b.label,cx,h-6);}
+  });
+  c.fillStyle='rgba(232,245,238,.35)';c.font='9px Sora,sans-serif';c.textAlign='right';
+  c.fillText(range.label,w-padR,padT-2);
+}
+
+let _pieSectors=[];
+let _pie2Sectors=[];
+
+function drawPieChart(){
+  // PIE 1: Distribuição de Tipos (vendas, gastos, depósitos, lucro+, lucro-)
+  const cv=document.getElementById('chart-pie');if(!cv)return;
+  const {c,w,h}=setupCanvas(cv);if(!w||!h)return;
+  const data=filterByPeriod(load());
+  const tally={'Lucro':0,'Gastos':0,'Depósitos':0,'Vendas':0};
+  data.forEach(e=>{
+    if(e.type==='sale'){tally['Vendas']+=e.sale||0;tally['Lucro']+=e.profit||0;}
+    else if(e.type==='expense')tally['Gastos']+=e.amount;
+    else if(e.type==='sale-cost')tally['Gastos']+=e.amount;
+    else if(e.type==='deposit')tally['Depósitos']+=e.amount;
+    else if(e.type==='profit')tally['Lucro']+=e.amount;
+    else if(e.type==='deduct')tally['Lucro']-=e.amount;
+  });
+  // fix negative lucro
+  if(tally['Lucro']<0)tally['Lucro']=0;
+  const colors={'Vendas':'#5b8bff','Lucro':'#8fb4ff','Gastos':'#2f4fb0','Depósitos':'#6fd0ff'};
+  const entries=Object.entries(tally).filter(([,v])=>v>0);
+  const total=entries.reduce((a,[,v])=>a+v,0);
+  c.clearRect(0,0,w,h);
+  const cx=w/2,cy=h/2,R=Math.min(w,h)/2-6,r=R*.66;
+  _pieSectors=[];
+  if(total<=0){
+    c.fillStyle='rgba(255,255,255,.04)';c.beginPath();c.arc(cx,cy,R,0,Math.PI*2);c.fill();
+    c.fillStyle='rgba(232,245,238,.45)';c.font='10px Sora,sans-serif';c.textAlign='center';c.textBaseline='middle';
+    c.fillText('Sem dados',cx,cy);
+  } else {
+    let a=-Math.PI/2;
+    entries.forEach(([k,v])=>{
+      const sl=v/total*Math.PI*2;
+      _pieSectors.push({label:k,value:v,color:colors[k],start:a,end:a+sl,cx,cy,R,r});
+      c.beginPath();c.moveTo(cx,cy);c.arc(cx,cy,R,a,a+sl);c.closePath();
+      c.fillStyle=colors[k];c.fill();
+      a+=sl;
+    });
+    c.globalCompositeOperation='destination-out';
+    c.beginPath();c.arc(cx,cy,r,0,Math.PI*2);c.fill();
+    c.globalCompositeOperation='source-over';
+  }
+  const lg=document.getElementById('pie-legend');
+  if(lg)lg.innerHTML=entries.length?entries.map(([k,v])=>`<span><i style="background:${colors[k]}"></i>${k} ${total?Math.round(v/total*100):0}%</span>`).join(''):'<span style="opacity:.6">Sem dados</span>';
+
+  // PIE 2: Saldo total, Lucro, Gastos
+  const cv2=document.getElementById('chart-pie2');if(!cv2)return;
+  const {c:c2,w:w2,h:h2}=setupCanvas(cv2);if(!w2||!h2)return;
+  const allData=load();
+  const totals=calcTotals(allData);
+  const tally2={'Saldo':Math.max(0,totals.total),'Lucro':Math.max(0,totals.profit),'Gastos':Math.max(0,totals.expense)};
+  const colors2={'Saldo':'#5b8bff','Lucro':'#8fb4ff','Gastos':'#2f4fb0'};
+  const entries2=Object.entries(tally2).filter(([,v])=>v>0);
+  const total2=entries2.reduce((a,[,v])=>a+v,0);
+  c2.clearRect(0,0,w2,h2);
+  const cx2=w2/2,cy2=h2/2,R2=Math.min(w2,h2)/2-6,r2=R2*.66;
+  _pie2Sectors=[];
+  if(total2<=0){
+    c2.fillStyle='rgba(255,255,255,.04)';c2.beginPath();c2.arc(cx2,cy2,R2,0,Math.PI*2);c2.fill();
+    c2.fillStyle='rgba(232,245,238,.45)';c2.font='10px Sora,sans-serif';c2.textAlign='center';c2.textBaseline='middle';
+    c2.fillText('Sem dados',cx2,cy2);
+  } else {
+    let a2=-Math.PI/2;
+    entries2.forEach(([k,v])=>{
+      const sl=v/total2*Math.PI*2;
+      _pie2Sectors.push({label:k,value:v,color:colors2[k],start:a2,end:a2+sl,cx:cx2,cy:cy2,R:R2,r:r2});
+      c2.beginPath();c2.moveTo(cx2,cy2);c2.arc(cx2,cy2,R2,a2,a2+sl);c2.closePath();
+      c2.fillStyle=colors2[k];c2.fill();
+      a2+=sl;
+    });
+    c2.globalCompositeOperation='destination-out';
+    c2.beginPath();c2.arc(cx2,cy2,r2,0,Math.PI*2);c2.fill();
+    c2.globalCompositeOperation='source-over';
+  }
+  const lg2=document.getElementById('pie2-legend');
+  if(lg2)lg2.innerHTML=entries2.length?entries2.map(([k,v])=>`<span><i style="background:${colors2[k]}"></i>${k} ${brl(v)}</span>`).join(''):'<span style="opacity:.6">Sem dados</span>';
+}
+
+// ── PIE CLICK/HOLD INTERACTION ──────────────────────────
+function setupPieHold(canvasId,sectorsRef,tooltipId){
+  const cv=document.getElementById(canvasId);
+  const tip=document.getElementById(tooltipId);
+  if(!cv||!tip)return;
+  let holdTimer=null;
+  let hideTimer=null;
+  function getAngle(e,rect){
+    const x=(e.touches?e.touches[0].clientX:e.clientX)-rect.left;
+    const y=(e.touches?e.touches[0].clientY:e.clientY)-rect.top;
+    const cx=cv.clientWidth/2,cy=cv.clientHeight/2;
+    let angle=Math.atan2(y-cy,x-cx);
+    const dist=Math.sqrt((x-cx)**2+(y-cy)**2);
+    return {angle,dist,canvasX:x,canvasY:y};
+  }
+  function findSector(angle,dist,sectors){
+    const normalizedR=cv.clientWidth/2-6;
+    const innerR=normalizedR*.66;
+    if(dist<innerR||dist>normalizedR)return null;
+    return sectors.find(s=>{
+      let a=angle;
+      let start=s.start,end=s.end;
+      while(a<start)a+=Math.PI*2;
+      return a>=start&&a<=end;
+    })||null;
+  }
+  function showTip(sector){
+    clearTimeout(hideTimer);
+    tip.style.display='block';
+    // Mostra label + valor em R$ + percentual
+    const sectors=sectorsRef();
+    const total=sectors.reduce((s,sec)=>s+sec.value,0);
+    const pct=total>0?Math.round(sector.value/total*100):0;
+    tip.innerHTML=`<div style="color:${sector.color};font-weight:700;font-size:.82rem;">${sector.label}</div><div style="color:#fff;font-size:.95rem;font-weight:700;">${brl(sector.value)}</div><div style="color:rgba(255,255,255,.6);font-size:.72rem;">${pct}% do total</div>`;
+  }
+  function hideTip(){tip.style.display='none';}
+  // Click: mostra imediatamente
+  function onClick(e){
+    e.preventDefault();
+    const rect=cv.getBoundingClientRect();
+    const {angle,dist}=getAngle(e,rect);
+    const s=findSector(angle,dist,sectorsRef());
+    if(!s){hideTip();return;}
+    showTip(s);
+    clearTimeout(hideTimer);
+    hideTimer=setTimeout(hideTip,2500);
+  }
+  // Touch: mostra ao tocar e esconde ao soltar
+  function onStart(e){
+    e.preventDefault();
+    const rect=cv.getBoundingClientRect();
+    const {angle,dist}=getAngle(e,rect);
+    const s=findSector(angle,dist,sectorsRef());
+    if(!s){hideTip();return;}
+    showTip(s);
+  }
+  function onEnd(){
+    clearTimeout(hideTimer);
+    hideTimer=setTimeout(hideTip,1800);
+  }
+  cv.addEventListener('click',onClick);
+  cv.addEventListener('touchstart',onStart,{passive:false});
+  cv.addEventListener('touchend',onEnd);
+}
+
+function drawCharts(){drawBarChart();drawAreaChart();drawPieChart();}
+window.addEventListener('resize',()=>{clearTimeout(window.__chartRZ);window.__chartRZ=setTimeout(drawCharts,150);},{passive:true});
+
+// setup pie hold after first draw
+setTimeout(()=>{
+  setupPieHold('chart-pie',()=>_pieSectors,'pie-tooltip');
+  setupPieHold('chart-pie2',()=>_pie2Sectors,'pie2-tooltip');
+},200);
+
+refreshUI();
+
+/* ══════════════════════════════════════════════
+   BOOT — abre o painel direto (sem tela de senha)
+   ══════════════════════════════════════════════ */
+(function(){
+  const dash = document.getElementById('dashboard');
+  if(dash) dash.classList.add('show');
+  unlocked = true;
+})();
+
+
+/* ===== NAV / DRAWER (novo) ===== */
+function openMenu(){document.getElementById('sidebar').classList.add('open');document.getElementById('overlay').classList.add('show');}
+function closeMenu(){document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').classList.remove('show');}
+function goHome(){var n=document.querySelector('.nav .nav-item');if(n)n.click();}
+function showPage(key, el){
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  var pg = document.getElementById('page-'+key);
+  if(pg){
+    pg.classList.add('active');
+    var h = document.querySelector('.head h1');
+    var s = document.querySelector('.head .sub');
+    if(h && pg.dataset.title) h.textContent = pg.dataset.title;
+    if(s && pg.dataset.sub) s.textContent = pg.dataset.sub;
+  }
+  document.querySelectorAll('.nav-item').forEach(function(x){ x.classList.remove('active'); });
+  if(el) el.classList.add('active');
+  if(key==='analise' && typeof drawCharts==='function'){
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ try{ drawCharts(); }catch(e){} }); });
+  }
+  window.scrollTo({top:0, behavior:'smooth'});
+  if(window.innerWidth<=860) closeMenu();
+}
+
+/* ===== LUXO: count-up + tilt/magnético/glow (rAF travado em ~120Hz) ===== */
+(function(){
+  var ids=['val-total','val-profit','val-expense','val-loans','val-credit','val-recv'];
+  var _boot=true;
+  var _bootTargets={};
+
+  function animateValue(el, overrideTarget){
+    if(!el)return;
+    var targetText=overrideTarget||el.textContent;
+    var m=targetText.match(/[\d.,]+/); if(!m)return;
+    var prev=parseFloat(el.dataset.prevVal||'0');
+    var target=parseFloat(m[0].replace(/\./g,'').replace(',','.'));
+    if(isNaN(target))return;
+    if(Math.abs(target-prev)<0.005){el.dataset.prevVal=String(target);return;}
+    el.dataset.prevVal=String(target);
+    var pre=targetText.slice(0,targetText.indexOf(m[0])), suf=targetText.slice(targetText.indexOf(m[0])+m[0].length);
+    var start=performance.now(), dur=1400; // velocidade média
+    function step(now){
+      var p=Math.min((now-start)/dur,1), e=1-Math.pow(1-p,3);
+      var v=prev+(target-prev)*e;
+      el.textContent=pre+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+suf;
+      if(p<1)requestAnimationFrame(step); else el.textContent=targetText;
+    }
+    requestAnimationFrame(step);
+  }
+
+  var orig=window.refreshUI;
+  if(typeof orig==='function'){
+    window.refreshUI=function(){
+      var isFirst=_boot; _boot=false;
+      try{orig();}catch(e){}
+      if(isFirst){
+        // Salva valores reais e zera na tela ANTES do browser pintar
+        ids.forEach(function(id){
+          var el=document.getElementById(id); if(!el)return;
+          var t=el.textContent; var mm=t.match(/[\d.,]+/); if(!mm)return;
+          _bootTargets[id]=t;
+          var pre=t.slice(0,t.indexOf(mm[0])); var suf=t.slice(t.indexOf(mm[0])+mm[0].length);
+          el.textContent=pre+'0,00'+suf;
+        });
+        requestAnimationFrame(function(){
+          ids.forEach(function(id){
+            animateValue(document.getElementById(id), _bootTargets[id]);
+          });
+        });
+      } else {
+        requestAnimationFrame(function(){ ids.forEach(function(id){ animateValue(document.getElementById(id)); }); });
+      }
+    };
+    window.refreshUI();
+  }
+
+  if(window.matchMedia('(max-width:860px)').matches || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  var FRAME=1000/120; // trava em 120Hz
+
+  document.querySelectorAll('.kpi').forEach(function(card){
+    var raf=0,last=0,tx='';
+    card.addEventListener('mousemove',function(e){
+      var r=card.getBoundingClientRect();
+      var dx=(e.clientX-(r.left+r.width/2))/(r.width/2);
+      var dy=(e.clientY-(r.top+r.height/2))/(r.height/2);
+      tx='perspective(820px) rotateX('+(-dy*2.6).toFixed(2)+'deg) rotateY('+(dx*2.6).toFixed(2)+'deg) translateY(-5px)';
+      if(!raf) raf=requestAnimationFrame(function ap(now){ if(now-last<FRAME){raf=requestAnimationFrame(ap);return;} last=now;raf=0;card.style.transform=tx; });
+    },{passive:true});
+    card.addEventListener('mouseleave',function(){ if(raf){cancelAnimationFrame(raf);raf=0;} card.style.transform=''; });
+  });
+
+  document.querySelectorAll('.act-btn').forEach(function(btn){
+    var raf=0,last=0,tx='';
+    btn.addEventListener('mousemove',function(e){
+      var r=btn.getBoundingClientRect();
+      var dx=((e.clientX-(r.left+r.width/2))*0.16).toFixed(1);
+      var dy=((e.clientY-(r.top+r.height/2))*0.16).toFixed(1);
+      tx='translate('+dx+'px,'+dy+'px) translateY(-3px)';
+      if(!raf) raf=requestAnimationFrame(function ap(now){ if(now-last<FRAME){raf=requestAnimationFrame(ap);return;} last=now;raf=0;btn.style.transform=tx; });
+    },{passive:true});
+    btn.addEventListener('mouseleave',function(){ if(raf){cancelAnimationFrame(raf);raf=0;} btn.style.transform=''; });
+  });
+
+  var glow=document.createElement('div'); glow.id='lux-glow'; document.body.appendChild(glow);
+  var gx=0,gy=0,graf=0,glast=0;
+  document.addEventListener('mousemove',function(e){
+    gx=e.clientX; gy=e.clientY;
+    if(!graf) graf=requestAnimationFrame(function gp(now){ if(now-glast<FRAME){graf=requestAnimationFrame(gp);return;} glast=now;graf=0;glow.style.transform='translate3d('+(gx-210)+'px,'+(gy-210)+'px,0)'; });
+  },{passive:true});
+})()
+</script>
+</body>
+</html>
